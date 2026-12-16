@@ -47,7 +47,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 
 /* header */
-header{position:sticky;top:0;z-index:30;padding:calc(var(--sat) + 10px) 14px 10px;
+header{position:sticky;top:0;z-index:30;padding:calc(var(--sat) + 8px) 14px 8px;
   background:rgba(9,9,13,.72);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);
   border-bottom:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.35);
   transition:background .3s}
@@ -65,9 +65,9 @@ header{position:sticky;top:0;z-index:30;padding:calc(var(--sat) + 10px) 14px 10p
 .fcount.zero{transform:scale(0)}
 .dice{background:linear-gradient(135deg,#ff5f6d,#c471ed 55%,#5f8bff);border-color:transparent;box-shadow:0 6px 18px rgba(196,113,237,.35)}
 
-.search{position:relative;margin-top:10px}
+.search{position:relative;margin-top:8px}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round}
-.search input{width:100%;height:42px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+.search input{width:100%;height:40px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.06);
   padding:0 40px 0 38px;font-size:16px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
 .search input:focus{border-color:rgba(242,193,78,.6);background:rgba(255,255,255,.09);box-shadow:0 0 0 4px rgba(242,193,78,.12)}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
@@ -75,8 +75,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;color:var(--mut);display:none;place-items:center;font-size:18px}
 .search.has .clr{display:grid}
 
-.rtrow{display:flex;gap:8px;margin-top:10px}
-.rtchip{flex:1;height:40px;border-radius:12px;font-weight:800;font-size:14.5px;letter-spacing:.2px;
+.rtrow{display:flex;gap:8px;margin-top:8px}
+.rtchip{flex:1;height:38px;border-radius:12px;font-weight:800;font-size:14.5px;letter-spacing:.2px;
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3);
   transition:transform .15s var(--ease),background .25s,color .25s,box-shadow .25s}
@@ -84,7 +84,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .rtchip.on{background:linear-gradient(180deg,#ffe08a,#e0a92f);color:#1a1205;border-color:transparent;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(224,169,47,.35)}
 
-.presets{display:flex;gap:7px;margin-top:9px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.presets{display:flex;gap:7px;margin-top:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
 .presets::-webkit-scrollbar{display:none}
 .chip{flex:none;height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;
   background:rgba(255,255,255,.055);border:1px solid var(--line);color:#d9d6df;
@@ -92,8 +92,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .chip:active{transform:scale(.93)}
 .chip.on{background:rgba(242,193,78,.16);border-color:rgba(242,193,78,.7);color:#ffe6a3;box-shadow:0 0 14px rgba(242,193,78,.15)}
 .chip.sm{height:30px;font-size:12.5px;padding:0 11px}
+.genrerow{display:flex;align-items:center;gap:6px;margin:6px -14px 0;padding:1px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.genrerow::-webkit-scrollbar{display:none}
+.genrerow .chip{height:28px;font-size:12.5px;padding:0 11px}
 
-.bar{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mut)}
 .bar .count{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .count b{color:var(--txt);font-variant-numeric:tabular-nums;transition:color .3s}
 .link{color:var(--gold);font-weight:700;font-size:13px;padding:4px 2px}
@@ -284,6 +287,7 @@ main{padding:12px 10px calc(40px + var(--sab))}
     <button class="rtchip" data-rt="120">&lt; 120 min</button>
     <button class="rtchip" data-rt="180">&lt; 180 min</button>
   </div>
+  <div class="genrerow" id="genrerow" aria-label="Genre"></div>
   <div class="presets" id="presets">
     <button class="chip" data-preset="4k">4K anything</button>
     <button class="chip" data-preset="phys">Physical only</button>
@@ -387,13 +391,13 @@ const yearTxt = it => it.y ? String(it.y) : (it.d || '');
 const fmtRt = m => m ? (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm' : '';
 
 // ---------- state ----------
-const S = { q:'', rt:null, src:'all', fmt:new Set(), type:'all', genre:'', dec:'', dir:'', mpaa:new Set(), shelf:'', special:false, fq:'', multi:false, preset4k:false, group:true, sort:'az' };
+const S = { q:'', rt:null, src:'all', fmt:new Set(), type:'all', genres:new Set(), dec:'', dir:'', mpaa:new Set(), shelf:'', special:false, fq:'', multi:false, preset4k:false, group:true, sort:'az' };
 try { const g = localStorage.getItem('mm_group'); if (g === '0') S.group = false; const so = localStorage.getItem('mm_sort'); if (so) S.sort = so; } catch(e) {}
 
 function activeCount() {
   let n = 0;
   if (S.q) n++; if (S.rt) n++; if (S.src !== 'all') n++; n += S.fmt.size; if (S.type !== 'all') n++;
-  if (S.genre) n++; if (S.dec) n++; if (S.dir) n++; n += S.mpaa.size; if (S.shelf) n++; if (S.special) n++; if (S.fq) n++; if (S.multi) n++; if (S.preset4k) n++;
+  n += S.genres.size; if (S.dec) n++; if (S.dir) n++; n += S.mpaa.size; if (S.shelf) n++; if (S.special) n++; if (S.fq) n++; if (S.multi) n++; if (S.preset4k) n++;
   return n;
 }
 const filtersActive = () => activeCount() > 0;
@@ -412,7 +416,7 @@ function matches(it) {
   if (S.preset4k && !((it.p || []).includes('4K') || (it.f || []).includes('UHD'))) return false;
   if (S.type === 'movie' && it.tv) return false;
   if (S.type === 'tv' && !it.tv) return false;
-  if (S.genre && !(it.g || []).includes(S.genre)) return false;
+  if (S.genres.size && !(it.g || []).some(g => S.genres.has(g))) return false;
   if (S.dec && (it.d || 'Unknown') !== S.dec) return false;
   if (S.dir && it.dir !== S.dir) return false;
   if (S.mpaa.size) { const m = it.m || 'Unknown'; if (!S.mpaa.has(m)) return false; }
@@ -541,6 +545,9 @@ function update(scrollTop) {
 // ---------- filter panel ----------
 const GENRES = [...new Set(ITEMS.flatMap(i => i.g || []))].sort();
 const DECS = [...new Set(ITEMS.map(i => i.d).filter(Boolean))].sort();
+const GCNT = {}; ITEMS.forEach(i => (i.g || []).forEach(g => GCNT[g] = (GCNT[g] || 0) + 1));
+const GENRES_ROW = GENRES.slice().sort((a, b) => (GCNT[b] - GCNT[a]) || a.localeCompare(b));
+$('#genrerow').insertAdjacentHTML('beforeend', '<button class="chip" data-genre="">All</button>' + GENRES_ROW.map(g => '<button class="chip" data-genre="' + esc(g) + '">' + esc(g) + '</button>').join(''));
 if (ITEMS.some(i => !i.d)) DECS.push('Unknown');
 const DIRS = [...new Set(ITEMS.map(i => i.dir).filter(Boolean))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 const SHELVES = [...new Set(ITEMS.flatMap(i => i.sh || []))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -559,7 +566,7 @@ $('#fwrap').innerHTML =
       .map(([v, l]) => '<button class="chip sm" data-fmt="' + v + '">' + l + '</button>').join('') + '</div></div>' +
   '<div class="fsec"><h4>Movies or TV</h4><div class="segs" data-seg="type">' +
     [['all','All'],['movie','Movies'],['tv','TV']].map(([v, l]) => '<button data-v="' + v + '">' + l + '</button>').join('') + '</div></div>' +
-  '<div class="fsec"><h4>Genre</h4><div class="chips"><button class="chip sm" data-genre="">Any</button>' + GENRES.map(g => '<button class="chip sm" data-genre="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
+  '<div class="fsec"><h4>Genre <span style="text-transform:none;letter-spacing:0;font-weight:600">(pick any)</span></h4><div class="chips"><button class="chip sm" data-genre="">Any</button>' + GENRES.map(g => '<button class="chip sm" data-genre="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
   '<div class="fsec"><h4>Decade</h4><div class="chips"><button class="chip sm" data-dec="">Any</button>' + DECS.map(g => '<button class="chip sm" data-dec="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
   '<div class="fsec"><h4>Director</h4><input class="dsearch" id="dirSearch" type="search" placeholder="Type to find a director"><select class="dsel" id="dirSel" size="1">' + dirOptions('') + '</select></div>' +
   '<div class="fsec"><h4>MPAA rating</h4><div class="chips">' + MPAA.map(m => '<button class="chip sm" data-mpaa="' + m + '">' + m + '</button>').join('') + '<button class="chip sm" data-mpaa="Unknown">Unrated / unknown</button></div></div>' +
@@ -577,7 +584,7 @@ function syncControls() {
   document.querySelectorAll('[data-seg="src"] button').forEach(b => b.classList.toggle('on', b.dataset.v === S.src || (b.dataset.v === 'phys' && S.src === 'physonly') || (b.dataset.v === 'dig' && S.src === 'digonly')));
   document.querySelectorAll('[data-seg="type"] button').forEach(b => b.classList.toggle('on', b.dataset.v === S.type));
   document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('on', S.fmt.has(b.dataset.fmt)));
-  document.querySelectorAll('[data-genre]').forEach(b => b.classList.toggle('on', b.dataset.genre === S.genre));
+  document.querySelectorAll('[data-genre]').forEach(b => b.classList.toggle('on', b.dataset.genre ? S.genres.has(b.dataset.genre) : S.genres.size === 0));
   document.querySelectorAll('[data-dec]').forEach(b => b.classList.toggle('on', b.dataset.dec === S.dec));
   document.querySelectorAll('[data-mpaa]').forEach(b => b.classList.toggle('on', S.mpaa.has(b.dataset.mpaa)));
   document.querySelectorAll('[data-fq]').forEach(b => b.classList.toggle('on', b.dataset.fq === S.fq));
@@ -594,7 +601,7 @@ $('#fwrap').addEventListener('click', ev => {
   const seg = b.closest('[data-seg]');
   if (seg) { S[seg.dataset.seg] = b.dataset.v; }
   else if (b.dataset.fmt) { S.fmt.has(b.dataset.fmt) ? S.fmt.delete(b.dataset.fmt) : S.fmt.add(b.dataset.fmt); }
-  else if ('genre' in b.dataset) S.genre = b.dataset.genre;
+  else if ('genre' in b.dataset) toggleGenre(b.dataset.genre);
   else if ('dec' in b.dataset) S.dec = b.dataset.dec;
   else if (b.dataset.mpaa) { S.mpaa.has(b.dataset.mpaa) ? S.mpaa.delete(b.dataset.mpaa) : S.mpaa.add(b.dataset.mpaa); }
   else if ('fq' in b.dataset) S.fq = b.dataset.fq;
@@ -606,6 +613,9 @@ $('#dirSel').addEventListener('change', e => { S.dir = e.target.value; update();
 $('#dirSearch').addEventListener('input', e => { const ds = $('#dirSel'); const cur = S.dir; ds.innerHTML = dirOptions(e.target.value); if ([...ds.options].some(o => o.value === cur)) ds.value = cur; });
 $('#shelfSel').addEventListener('change', e => { S.shelf = e.target.value; update(); });
 
+function toggleGenre(g) { if (!g) S.genres.clear(); else if (S.genres.has(g)) S.genres.delete(g); else S.genres.add(g); }
+$('#genrerow').addEventListener('click', ev => { const b = ev.target.closest('[data-genre]'); if (!b) return; toggleGenre(b.dataset.genre); update();
+  if (b.dataset.genre && S.genres.has(b.dataset.genre)) b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
 $('#rtrow').addEventListener('click', ev => { const b = ev.target.closest('.rtchip'); if (!b) return; const v = +b.dataset.rt; S.rt = S.rt === v ? null : v; update(); });
 $('#presets').addEventListener('click', ev => {
   const b = ev.target.closest('[data-preset]'); if (!b) return;
@@ -624,8 +634,8 @@ $('#sort').addEventListener('change', e => { S.sort = e.target.value; try { loca
 $('#grpTog').addEventListener('click', () => { S.group = !S.group; try { localStorage.setItem('mm_group', S.group ? '1' : '0'); } catch(x) {} update(); });
 $('#btnFilters').addEventListener('click', () => { $('#filters').classList.toggle('open'); $('#btnFilters').classList.toggle('on', $('#filters').classList.contains('open')); });
 function clearAll() {
-  Object.assign(S, { q:'', rt:null, src:'all', type:'all', genre:'', dec:'', dir:'', shelf:'', special:false, fq:'', multi:false, preset4k:false });
-  S.fmt.clear(); S.mpaa.clear(); $('#q').value = ''; $('#dirSearch').value = ''; $('#dirSel').innerHTML = dirOptions('');
+  Object.assign(S, { q:'', rt:null, src:'all', type:'all', genres:new Set(), dec:'', dir:'', shelf:'', special:false, fq:'', multi:false, preset4k:false });
+  S.genres.clear(); S.fmt.clear(); S.mpaa.clear(); $('#q').value = ''; $('#dirSearch').value = ''; $('#dirSel').innerHTML = dirOptions('');
   update();
 }
 $('#clearAll').addEventListener('click', clearAll);
@@ -788,7 +798,16 @@ window.addEventListener('load', () => setTimeout(() => $('#splash').classList.ad
 setTimeout(() => $('#splash').classList.add('gone'), 2500);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    // check for a newer version when the app is opened or brought back to the foreground
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {}));
+  // when an updated service worker takes over, reload once so the new version shows
+  let hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }
+    if (reloaded) return; reloaded = true; location.reload();
+  });
 }
 window.MM = { S, get LIST() { return LIST; }, get RESULT() { return RESULT; }, FR, ITEMS, update, openDetail, openFranchise };
 })();
