@@ -394,13 +394,13 @@ const yearTxt = it => it.y ? String(it.y) : (it.d || '');
 const fmtRt = m => m ? (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm' : '';
 
 // ---------- state ----------
-const S = { q:'', rt:null, src:'all', fmt:new Set(), type:'all', genres:new Set(), dec:'', dir:'', mpaa:new Set(), shelf:'', special:false, fq:'', multi:false, preset4k:false, group:true, sort:'az' };
+const S = { q:'', rt:null, src:'all', fmt:new Set(), type:'all', genres:new Set(), dec:'', dir:'', mpaa:new Set(), special:false, fq:'', multi:false, preset4k:false, group:true, sort:'az' };
 try { const g = localStorage.getItem('mm_group'); if (g === '0') S.group = false; const so = localStorage.getItem('mm_sort'); if (so) S.sort = so; } catch(e) {}
 
 function activeCount() {
   let n = 0;
   if (S.q) n++; if (S.rt) n++; if (S.src !== 'all') n++; n += S.fmt.size; if (S.type !== 'all') n++;
-  n += S.genres.size; if (S.dec) n++; if (S.dir) n++; n += S.mpaa.size; if (S.shelf) n++; if (S.special) n++; if (S.fq) n++; if (S.multi) n++; if (S.preset4k) n++;
+  n += S.genres.size; if (S.dec) n++; if (S.dir) n++; n += S.mpaa.size; if (S.special) n++; if (S.fq) n++; if (S.multi) n++; if (S.preset4k) n++;
   return n;
 }
 const filtersActive = () => activeCount() > 0;
@@ -423,7 +423,6 @@ function matches(it) {
   if (S.dec && (it.d || 'Unknown') !== S.dec) return false;
   if (S.dir && it.dir !== S.dir) return false;
   if (S.mpaa.size) { const m = it.m || 'Unknown'; if (!S.mpaa.has(m)) return false; }
-  if (S.shelf && !(it.sh || []).includes(S.shelf)) return false;
   if (S.special && !it.sp) return false;
   if (S.fq && !(it.f || []).includes(S.fq)) return false;
   if (S.multi) { const n = (it.p || []).length + (it.f || []).length; if (n < 2) return false; }
@@ -553,7 +552,6 @@ const GENRES_ROW = GENRES.slice().sort((a, b) => (GCNT[b] - GCNT[a]) || a.locale
 $('#genrerow').insertAdjacentHTML('beforeend', '<button class="chip" data-genre="">All</button>' + GENRES_ROW.map(g => '<button class="chip" data-genre="' + esc(g) + '">' + esc(g) + '</button>').join(''));
 if (ITEMS.some(i => !i.d)) DECS.push('Unknown');
 const DIRS = [...new Set(ITEMS.map(i => i.dir).filter(Boolean))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-const SHELVES = [...new Set(ITEMS.flatMap(i => i.sh || []))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 const MPAA = ['G', 'PG', 'PG-13', 'R'];
 
 function dirOptions(filter) {
@@ -573,7 +571,6 @@ $('#fwrap').innerHTML =
   '<div class="fsec"><h4>Decade</h4><div class="chips"><button class="chip sm" data-dec="">Any</button>' + DECS.map(g => '<button class="chip sm" data-dec="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
   '<div class="fsec"><h4>Director</h4><input class="dsearch" id="dirSearch" type="search" placeholder="Type to find a director"><select class="dsel" id="dirSel" size="1">' + dirOptions('') + '</select></div>' +
   '<div class="fsec"><h4>MPAA rating</h4><div class="chips">' + MPAA.map(m => '<button class="chip sm" data-mpaa="' + m + '">' + m + '</button>').join('') + '<button class="chip sm" data-mpaa="Unknown">Unrated / unknown</button></div></div>' +
-  '<div class="fsec"><h4>Shelf (physical copies)</h4><select class="dsel" id="shelfSel"><option value="">Any shelf</option>' + SHELVES.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') + '</select></div>' +
   '<div class="fsec"><h4>Fandango quality</h4><div class="chips"><button class="chip sm" data-fq="">Any</button>' + [['UHD','UHD'],['HDX','HDX'],['SD','SD']].map(([v, l]) => '<button class="chip sm" data-fq="' + v + '">' + l + '</button>').join('') + '</div></div>' +
   '<div class="fsec"><h4>More</h4><div class="chips"><button class="chip sm" data-tog="special">★ Special editions</button><button class="chip sm" data-tog="multi">Owned in multiple formats</button></div></div>';
 
@@ -594,7 +591,6 @@ function syncControls() {
   document.querySelectorAll('[data-fq]').forEach(b => b.classList.toggle('on', b.dataset.fq === S.fq));
   document.querySelectorAll('[data-tog]').forEach(b => b.classList.toggle('on', !!S[b.dataset.tog]));
   const ds = $('#dirSel'); if (ds.value !== S.dir) { if (S.dir && ![...ds.options].some(o => o.value === S.dir)) ds.innerHTML = dirOptions(''); ds.value = S.dir; }
-  $('#shelfSel').value = S.shelf;
   $('#grpTog').classList.toggle('on', S.group);
   $('#sort').value = S.sort;
   $('#searchWrap').classList.toggle('has', !!$('#q').value);
@@ -615,7 +611,6 @@ $('#fwrap').addEventListener('click', ev => {
 });
 $('#dirSel').addEventListener('change', e => { S.dir = e.target.value; update(); });
 $('#dirSearch').addEventListener('input', e => { const ds = $('#dirSel'); const cur = S.dir; ds.innerHTML = dirOptions(e.target.value); if ([...ds.options].some(o => o.value === cur)) ds.value = cur; });
-$('#shelfSel').addEventListener('change', e => { S.shelf = e.target.value; update(); });
 
 function toggleGenre(g) { if (!g) S.genres.clear(); else if (S.genres.has(g)) S.genres.delete(g); else S.genres.add(g); }
 $('#genrerow').addEventListener('click', ev => { const b = ev.target.closest('[data-genre]'); if (!b) return; toggleGenre(b.dataset.genre); update();
@@ -647,7 +642,7 @@ $('#sort').addEventListener('change', e => { S.sort = e.target.value; try { loca
 $('#grpTog').addEventListener('click', () => { S.group = !S.group; try { localStorage.setItem('mm_group', S.group ? '1' : '0'); } catch(x) {} update(); });
 $('#btnFilters').addEventListener('click', () => { $('#filters').classList.toggle('open'); $('#btnFilters').classList.toggle('on', $('#filters').classList.contains('open')); });
 function clearAll() {
-  Object.assign(S, { q:'', rt:null, src:'all', type:'all', genres:new Set(), dec:'', dir:'', shelf:'', special:false, fq:'', multi:false, preset4k:false });
+  Object.assign(S, { q:'', rt:null, src:'all', type:'all', genres:new Set(), dec:'', dir:'', special:false, fq:'', multi:false, preset4k:false });
   S.genres.clear(); S.fmt.clear(); S.mpaa.clear(); $('#q').value = ''; $('#dirSearch').value = ''; $('#dirSel').innerHTML = dirOptions('');
   update();
 }
@@ -731,13 +726,11 @@ function openDetail(it) {
   // formats
   const fr = [];
   (it.p || []).forEach(f => {
-    const loc = (it.loc || []).filter(l => l.startsWith(f + ':')).map(l => l.slice(f.length + 2));
-    fr.push('<div class="fmt"><span class="bdg b-' + f + '">' + PLABEL[f] + '</span><div>' + PNAME[f] + '<small>' + esc(loc.join(', ') || 'Physical') + '</small></div></div>');
+    fr.push('<div class="fmt"><span class="bdg b-' + f + '">' + PLABEL[f] + '</span><div>' + PNAME[f] + '<small>Physical disc</small></div></div>');
   });
   (it.f || []).forEach(f => fr.push('<div class="fmt"><span class="bdg b-' + f + '">' + f + '</span><div>Fandango at Home<small>' + ({ UHD: '4K UHD digital', HDX: 'HD digital', SD: 'SD digital' }[f] || f) + '</small></div></div>'));
   if (!fr.length && it.o === 0) fr.push('<div class="fmt"><span class="bdg b-FX">FAH</span><div>Fandango at Home<small>Format not shown</small></div></div>');
   if (fr.length) h += '<div class="sect"><h3>Formats owned</h3><div class="fmtrow">' + fr.join('') + '</div></div>';
-  if ((it.loc || []).length) h += '<div class="sect"><h3>Where to find it</h3><div class="notes" style="padding:0;list-style:none">' + it.loc.map(l => '<div style="margin-bottom:4px">📍 ' + esc(l) + '</div>').join('') + '</div></div>';
   if ((it.n || []).length) h += '<div class="sect"><h3>Edition notes</h3><ul class="notes">' + it.n.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>';
   h += '<div class="sect"><div class="kv">' +
     '<div><small>Director</small><b>' + (it.dir ? '<a href="#" class="dirlink" style="color:#ffe6a3;text-decoration:none">' + esc(it.dir) + '</a>' : '—') + '</b></div>' +
@@ -767,7 +760,7 @@ function openFranchise(name, mem) {
   $('#frlist').innerHTML = mem.map((it, i) =>
     '<div class="fitem" data-i="' + it._i + '"><div class="num">' + (i + 1) + '</div><div class="th"><div class="art"></div></div>' +
     '<div class="info"><b>' + esc(it.t) + '</b><div class="s">' + esc([yearTxt(it), it.rt ? it.rt + ' min' : '', it.dir].filter(Boolean).join(' · ')) + '</div>' +
-    '<div class="meta">' + badges(it) + (it.loc && it.loc.length ? '<span class="yr" style="margin-left:4px">📍 ' + esc(it.loc.map(l => l.split(': ').slice(1).join(': ')).join(', ')) + '</span>' : '') + '</div></div></div>').join('');
+    '<div class="meta">' + badges(it) + '</div></div></div>').join('');
   $('#frlist').querySelectorAll('.fitem').forEach(el => {
     paintArt(el.querySelector('.art'), ITEMS[+el.dataset.i], 58);
     el.addEventListener('click', () => openDetail(ITEMS[+el.dataset.i]));
