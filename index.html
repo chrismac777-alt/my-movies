@@ -92,6 +92,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .chip:active{transform:scale(.93)}
 .chip.on{background:rgba(242,193,78,.16);border-color:rgba(242,193,78,.7);color:#ffe6a3;box-shadow:0 0 14px rgba(242,193,78,.15)}
 .chip.sm{height:30px;font-size:12.5px;padding:0 11px}
+.chip .n{margin-left:5px;font-size:11.5px;font-weight:700;opacity:.6;font-variant-numeric:tabular-nums}
 .genrerow{display:flex;align-items:center;gap:6px;margin:6px -14px 0;padding:1px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .genrerow::-webkit-scrollbar{display:none}
 .genrerow .chip{height:28px;font-size:12.5px;padding:0 11px}
@@ -289,6 +290,8 @@ main{padding:12px 10px calc(40px + var(--sab))}
   </div>
   <div class="genrerow" id="genrerow" aria-label="Genre"></div>
   <div class="presets" id="presets">
+    <button class="chip" data-type="movie">Movies</button>
+    <button class="chip" data-type="tv">TV</button>
     <button class="chip" data-preset="4k">4K anything</button>
     <button class="chip" data-preset="phys">Physical only</button>
     <button class="chip" data-preset="dig">Digital only</button>
@@ -582,6 +585,7 @@ function syncControls() {
     b.classList.toggle('on', on);
   });
   document.querySelectorAll('[data-seg="src"] button').forEach(b => b.classList.toggle('on', b.dataset.v === S.src || (b.dataset.v === 'phys' && S.src === 'physonly') || (b.dataset.v === 'dig' && S.src === 'digonly')));
+  document.querySelectorAll('#presets [data-type]').forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
   document.querySelectorAll('[data-seg="type"] button').forEach(b => b.classList.toggle('on', b.dataset.v === S.type));
   document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('on', S.fmt.has(b.dataset.fmt)));
   document.querySelectorAll('[data-genre]').forEach(b => b.classList.toggle('on', b.dataset.genre ? S.genres.has(b.dataset.genre) : S.genres.size === 0));
@@ -617,7 +621,16 @@ function toggleGenre(g) { if (!g) S.genres.clear(); else if (S.genres.has(g)) S.
 $('#genrerow').addEventListener('click', ev => { const b = ev.target.closest('[data-genre]'); if (!b) return; toggleGenre(b.dataset.genre); update();
   if (b.dataset.genre && S.genres.has(b.dataset.genre)) b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
 $('#rtrow').addEventListener('click', ev => { const b = ev.target.closest('.rtchip'); if (!b) return; const v = +b.dataset.rt; S.rt = S.rt === v ? null : v; update(); });
+// quick Movies / TV chips: counts over the whole library
+(() => {
+  const tvN = ITEMS.filter(i => i.tv).length, mvN = ITEMS.length - tvN;
+  const mb = $('#presets [data-type="movie"]'), tb = $('#presets [data-type="tv"]');
+  mb.insertAdjacentHTML('beforeend', ' <span class="n">' + mvN.toLocaleString() + '</span>');
+  tb.insertAdjacentHTML('beforeend', ' <span class="n">' + tvN.toLocaleString() + '</span>');
+})();
 $('#presets').addEventListener('click', ev => {
+  const tb = ev.target.closest('[data-type]');
+  if (tb) { const v = tb.dataset.type; S.type = S.type === v ? 'all' : v; update(); tb.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); return; }
   const b = ev.target.closest('[data-preset]'); if (!b) return;
   const p = b.dataset.preset;
   if (p === '4k') S.preset4k = !S.preset4k;
