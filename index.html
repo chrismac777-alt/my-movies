@@ -658,23 +658,40 @@ $('#totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 
 // ---------- sheets ----------
 const scrim = $('#scrim');
 let openSheets = [];
-let pushed = false;
+let pushed = 0;      // history entries we pushed (one per open sheet, so Back closes one sheet at a time)
+let ignorePop = 0;   // popstate events caused by our own history.back() when a sheet is closed from the UI
+function restack() {
+  // later sheets in the stack always render above earlier ones (e.g. details opened from a franchise group)
+  openSheets.forEach((el, i) => { el.style.zIndex = String(51 + i); });
+}
 function showSheet(el) {
   el.classList.add('on'); scrim.classList.add('on');
-  if (!openSheets.includes(el)) openSheets.push(el);
+  const at = openSheets.indexOf(el);
+  if (at === -1) {
+    openSheets.push(el);
+    try { history.pushState({ mm: openSheets.length }, ''); pushed++; } catch(e) {}
+  } else if (at !== openSheets.length - 1) {
+    // already open underneath another sheet (e.g. details -> collection link -> title in the group):
+    // bring it to the front; the stack keeps one entry per sheet
+    openSheets.splice(at, 1); openSheets.push(el);
+  }
+  restack();
   document.body.style.overflow = 'hidden';
-  if (!pushed) { try { history.pushState({ mm: 1 }, ''); pushed = true; } catch(e) {} }
 }
 function closeTop(fromPop) {
   const el = openSheets.pop(); if (!el) return;
   el.classList.remove('on');
-  if (!openSheets.length) {
-    scrim.classList.remove('on'); document.body.style.overflow = '';
-    if (pushed && !fromPop) { pushed = false; try { history.back(); } catch(e) {} } else pushed = false;
-  }
+  el.style.zIndex = '';
+  restack();
+  if (!openSheets.length) { scrim.classList.remove('on'); document.body.style.overflow = ''; }
+  if (fromPop) { if (pushed > 0) pushed--; }
+  else if (pushed > 0) { pushed--; ignorePop++; try { history.back(); } catch(e) { ignorePop--; } }
 }
-window.addEventListener('popstate', () => { if (openSheets.length) { pushed = false; while (openSheets.length) closeTop(true); } });
-scrim.addEventListener('click', () => { while (openSheets.length) { const n = openSheets.length; closeTop(); if (n === 1) break; } });
+window.addEventListener('popstate', () => {
+  if (ignorePop > 0) { ignorePop--; return; }
+  if (openSheets.length) closeTop(true);   // Android back closes only the top sheet (details -> group -> grid)
+});
+scrim.addEventListener('click', () => closeTop());   // backdrop tap closes only the top sheet
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeTop()));
 // swipe down to close
 document.querySelectorAll('.sheet').forEach(sh => {

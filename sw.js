@@ -1,7 +1,7 @@
 // My Movies service worker.
 // App shell (pages, index.html, data.js, manifest, sw-driven files): network-first with a 3.5s timeout, cache fallback -> updates show on next open when online, still works offline.
 // Posters/icons: cache-first, refreshed in the background.
-const VERSION = 'mm-v3';
+const VERSION = 'mm-v4';
 const ASSETS = [
   "./",
   "./data.js",
