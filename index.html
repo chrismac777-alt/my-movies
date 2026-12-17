@@ -221,6 +221,14 @@ main{padding:12px 10px calc(40px + var(--sab))}
 .dbody h2{margin:0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.2px}
 .dsub{margin-top:6px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px}
 .dsub span+span::before{content:"·";margin-right:10px;color:var(--dim)}
+.plot{margin:14px 0 0;font-size:14.5px;line-height:1.55;color:#d6d3dc}
+.plot.none{color:var(--dim);font-style:italic;font-size:13.5px}
+.trailerbtn{margin-top:14px;width:100%;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-weight:800;font-size:15.5px;letter-spacing:.3px;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,#2a1d3d 0%,#17121f 55%,#0e0c14 100%);border:1px solid rgba(242,193,78,.55);
+  box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
+.trailerbtn .tri{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f2c14e,#d99a2b);color:#1a1206;font-size:12px;padding-left:2px}
+.trailerbtn:active{transform:scale(.98)}
 .own{display:flex;align-items:center;gap:8px;margin-top:16px}
 .pill{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid}
 .pill.o2{color:#ffe6a3;border-color:rgba(242,193,78,.5);background:rgba(242,193,78,.12)}
@@ -836,6 +844,8 @@ function openDetail(it) {
       (typeof it.imdb === 'number' ? it.imdb.toFixed(1) + '/10' : 'No rating') + '</b></span></div>' +
     '<div class="sc rt' + (typeof it.rtAud === 'number' ? '' : ' na') + '"><span class="ico">🍿</span><span><small>RT Audience</small><b>' +
       (typeof it.rtAud === 'number' ? it.rtAud + '%' : 'No score') + '</b></span></div></div>';
+  h += it.desc ? '<p class="plot">' + esc(it.desc) + '</p>' : '<p class="plot none">No description available</p>';
+  if (it.yt && /^[A-Za-z0-9_-]{11}$/.test(it.yt)) h += '<a class="trailerbtn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(it.yt) + '" target="_blank" rel="noopener"><span class="tri">\u25B6</span><span>Watch Trailer</span></a>';
   h += '<div class="own"><span class="pill o' + it.o + '">' + own + '</span>' + (it.sp ? '<span class="pill o2">★ Special edition</span>' : '') + '</div>';
   // formats
   const fr = [];
