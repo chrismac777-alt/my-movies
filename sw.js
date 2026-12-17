@@ -1,10 +1,25 @@
 // My Movies service worker.
 // App shell (pages, index.html, data.js, manifest, sw-driven files): network-first with a 3.5s timeout, cache fallback -> updates show on next open when online, still works offline.
 // Posters/icons: cache-first, refreshed in the background.
-const VERSION = 'mm-v9';
+const VERSION = 'mm-v10';
 const ASSETS = [
   "./",
+  "./cast.js",
   "./data.js",
+  "./heads-1.jpg",
+  "./heads-10.jpg",
+  "./heads-11.jpg",
+  "./heads-12.jpg",
+  "./heads-13.jpg",
+  "./heads-14.jpg",
+  "./heads-2.jpg",
+  "./heads-3.jpg",
+  "./heads-4.jpg",
+  "./heads-5.jpg",
+  "./heads-6.jpg",
+  "./heads-7.jpg",
+  "./heads-8.jpg",
+  "./heads-9.jpg",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
@@ -25,7 +40,7 @@ const ASSETS = [
   "./posters-8.jpg",
   "./posters-9.jpg"
 ];
-const SHELL = new Set(['', 'index.html', 'data.js', 'manifest.webmanifest']);
+const SHELL = new Set(['', 'index.html', 'data.js', 'cast.js', 'manifest.webmanifest']);
 
 self.addEventListener('install', e => {
   // bypass the HTTP cache so a fresh deploy is precached, not a stale copy

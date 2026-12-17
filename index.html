@@ -229,6 +229,14 @@ main{padding:12px 10px calc(40px + var(--sab))}
   box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
 .trailerbtn .tri{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f2c14e,#d99a2b);color:#1a1206;font-size:12px;padding-left:2px}
 .trailerbtn:active{transform:scale(.98)}
+.crew .clbl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#cbb27a;margin:2px 0 8px;font-weight:700}
+.crew .pcards{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px 10px}
+.crew .pcards::-webkit-scrollbar{display:none}
+.crew .pc{flex:0 0 74px;width:74px;text-align:center}
+.crew .hs{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;background-color:#16131c;background-repeat:no-repeat;
+  box-shadow:0 0 0 1.5px rgba(242,193,78,.4),0 4px 12px rgba(0,0,0,.45)}
+.crew .hs.mono{display:grid;place-items:center;background:linear-gradient(135deg,#2a2236,#121016);color:#cbb27a;font-weight:800;font-size:19px;letter-spacing:.5px}
+.crew .nm{font-size:12px;line-height:1.25;color:#e8e5ee;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .own{display:flex;align-items:center;gap:8px;margin-top:16px}
 .pill{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid}
 .pill.o2{color:#ffe6a3;border-color:rgba(242,193,78,.5);background:rgba(242,193,78,.12)}
@@ -379,6 +387,7 @@ main{padding:12px 10px calc(40px + var(--sab))}
 </div>
 
 <script src="data.js"></script>
+<script src="cast.js"></script>
 <script>
 (function(){
 'use strict';
@@ -828,6 +837,28 @@ function heroBg(it) {
   return 'background-image:url(&quot;' + sh.f + '&quot;);background-size:' + (sh.w * scale) + 'px ' + (sh.h * scale) + 'px;background-position:' + (-(c + .5) * TW * scale + W / 2) + 'px ' + (-(r + .5) * TH * scale + H / 2) + 'px';
 }
 
+function personCard(i) {
+  const C = window.MOVIE_CAST; const p = C && C.people[i]; if (!p) return '';
+  const nm = p[0];
+  let ph;
+  if (p.length >= 4) {
+    const z = 64, sh = C.sheets[p[1] - 1];
+    ph = '<div class="hs" role="img" aria-label="' + esc(nm) + '" style="background-image:url(' + sh[0] + ');background-size:' + (C.grid * z) + 'px ' + (sh[1] * z) + 'px;background-position:-' + (p[2] * z) + 'px -' + (p[3] * z) + 'px"></div>';
+  } else {
+    const ini = nm.split(/\s+/).filter(w => /^[A-Za-z\u00C0-\u024F]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    ph = '<div class="hs mono" aria-hidden="true">' + esc(ini) + '</div>';
+  }
+  return '<div class="pc" title="' + esc(nm) + '">' + ph + '<div class="nm">' + esc(nm) + '</div></div>';
+}
+function crewHTML(it) {
+  if (!window.MOVIE_CAST) return '';
+  const d = it.cd || [], c = it.cc || [];
+  if (!d.length && !c.length) return '';
+  let h = '<div class="sect crew"><h3>Cast &amp; Crew</h3>';
+  if (d.length) h += '<div class="clbl">' + (d.length > 1 ? 'Directors' : 'Director') + '</div><div class="pcards dirs">' + d.map(personCard).join('') + '</div>';
+  if (c.length) h += '<div class="clbl">Main Cast</div><div class="pcards cast">' + c.map(personCard).join('') + '</div>';
+  return h + '</div>';
+}
 function openDetail(it) {
   const sc = $('#dscroll');
   const own = it.o === 2 ? 'Owned both ways' : it.o === 1 ? 'Physical' : 'Digital · Fandango at Home';
@@ -846,6 +877,7 @@ function openDetail(it) {
       (typeof it.rtAud === 'number' ? it.rtAud + '%' : 'No score') + '</b></span></div></div>';
   h += it.desc ? '<p class="plot">' + esc(it.desc) + '</p>' : '<p class="plot none">No description available</p>';
   if (it.yt && /^[A-Za-z0-9_-]{11}$/.test(it.yt)) h += '<a class="trailerbtn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(it.yt) + '" target="_blank" rel="noopener"><span class="tri">\u25B6</span><span>Watch Trailer</span></a>';
+  h += crewHTML(it);
   h += '<div class="own"><span class="pill o' + it.o + '">' + own + '</span>' + (it.sp ? '<span class="pill o2">★ Special edition</span>' : '') + '</div>';
   // formats
   const fr = [];
