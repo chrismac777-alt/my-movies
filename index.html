@@ -75,14 +75,29 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;color:var(--mut);display:none;place-items:center;font-size:18px}
 .search.has .clr{display:grid}
 
-.rtrow{display:flex;gap:8px;margin-top:8px}
-.rtchip{flex:1;height:38px;border-radius:12px;font-weight:800;font-size:14.5px;letter-spacing:.2px;
-  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3);
-  transition:transform .15s var(--ease),background .25s,color .25s,box-shadow .25s}
-.rtchip:active{transform:scale(.94)}
-.rtchip.on{background:linear-gradient(180deg,#ffe08a,#e0a92f);color:#1a1205;border-color:transparent;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(224,169,47,.35)}
+.rtrow{display:flex;align-items:center;gap:10px;margin-top:8px;padding:4px 10px 2px 6px;border-radius:12px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.rtoff{flex:none;height:32px;min-width:58px;padding:0 10px;border-radius:10px;font-weight:800;font-size:12.5px;letter-spacing:.2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);color:#d9d6df;
+  transition:transform .15s var(--ease),background .25s,color .25s}
+.rtoff:active{transform:scale(.94)}
+.rtrow:not(.on) .rtoff{background:linear-gradient(180deg,#ffe08a,#e0a92f);color:#1a1205;border-color:transparent}
+.rtslider{flex:1;min-width:0;position:relative;padding-bottom:13px}
+.rtslider input[type=range]{display:block;width:100%;height:28px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.rtslider input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--rttrack,rgba(255,255,255,.14))}
+.rtslider input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rttrack,rgba(255,255,255,.14))}
+.rtslider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;
+  background:#8d8a96;border:2px solid #1a1a22;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:background .2s}
+.rtslider input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#8d8a96;border:2px solid #1a1a22;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.rtrow.on .rtslider input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffe08a,#e0a92f)}
+.rtrow.on .rtslider input[type=range]::-moz-range-thumb{background:linear-gradient(180deg,#ffe08a,#e0a92f)}
+.rtslider input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.rtticks{position:absolute;left:12px;right:12px;bottom:0;height:13px;pointer-events:none}
+.rtticks span{position:absolute;top:0;transform:translateX(-50%);font-size:9.5px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums;padding-top:4px}
+.rtticks span::before{content:"";position:absolute;top:0;left:50%;width:1px;height:3px;background:rgba(255,255,255,.28)}
+.rtrow.on .rtticks span.hit{color:#ffe6a3}
+.rtval{flex:none;min-width:62px;text-align:right;font-size:12.5px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtrow.on .rtval{color:#ffe6a3}
 
 .presets{display:flex;gap:7px;margin-top:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
 .presets::-webkit-scrollbar{display:none}
@@ -141,6 +156,18 @@ main{padding:12px 10px calc(40px + var(--sab))}
 .ph span{margin-top:30%}
 .tt{margin-top:6px;font-size:12px;line-height:1.25;font-weight:600;color:#e6e3ea;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
 .meta{display:flex;align-items:center;gap:4px;margin-top:3px;min-height:17px;overflow:hidden}
+.rates{display:flex;align-items:center;gap:4px;margin-top:3px;min-height:15px;overflow:hidden}
+.rb{flex:none;font-size:9.5px;font-weight:800;line-height:1;padding:2px 4px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.1px}
+.rb.imdb{color:#f5c518;background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.35)}
+.rb.rt{color:#ff8a7a;background:rgba(250,50,10,.12);border:1px solid rgba(250,50,10,.35)}
+.scorebox{display:flex;gap:8px;margin-top:12px}
+.scorebox .sc{flex:1;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.scorebox .sc .ico{font-size:18px;line-height:1}
+.scorebox .sc small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
+.scorebox .sc b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.scorebox .sc.imdb b{color:#f5c518}
+.scorebox .sc.rt b{color:#ff8a7a}
+.scorebox .sc.na b{color:var(--dim);font-weight:600}
 .yr{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
 .bdg{flex:none;font-size:9px;font-weight:800;letter-spacing:.3px;line-height:1;padding:3px 5px;border-radius:5px;color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.5);position:relative}
@@ -284,9 +311,12 @@ main{padding:12px 10px calc(40px + var(--sab))}
     <button class="clr" id="qClr" aria-label="Clear search">×</button>
   </div>
   <div class="rtrow" id="rtrow">
-    <button class="rtchip" data-rt="90">&lt; 90 min</button>
-    <button class="rtchip" data-rt="120">&lt; 120 min</button>
-    <button class="rtchip" data-rt="180">&lt; 180 min</button>
+    <button class="rtoff" id="rtOff" aria-pressed="true" aria-label="Turn off runtime filter" title="Runtime filter off">Off</button>
+    <div class="rtslider">
+      <input type="range" id="rtSlider" min="45" max="250" step="1" value="120" aria-label="Maximum runtime in minutes" aria-valuetext="Runtime filter off">
+      <div class="rtticks" id="rtTicks" aria-hidden="true"><span data-tick="90">90</span><span data-tick="120">120</span><span data-tick="180">180</span></div>
+    </div>
+    <span class="rtval" id="rtVal">Any length</span>
   </div>
   <div class="genrerow" id="genrerow" aria-label="Genre"></div>
   <div class="presets" id="presets">
@@ -309,6 +339,8 @@ main{padding:12px 10px calc(40px + var(--sab))}
       <option value="old">Oldest</option>
       <option value="short">Shortest</option>
       <option value="long">Longest</option>
+      <option value="imdb">IMDb Rating</option>
+      <option value="rtaud">RT Audience</option>
     </select>
     <button class="link" id="clearAll">Clear all</button>
   </div>
@@ -348,7 +380,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const sortKey = t => norm(t).replace(/^(the|a|an) /, '');
 
-ITEMS.forEach((it, i) => { it._i = i; it._s = norm(it.t) + ' ' + norm(it.dir); it._k = sortKey(it.t); it._f = (it.f || []).slice(); });
+ITEMS.forEach((it, i) => { it._i = i; it._s = norm(it.t) + ' ' + (it.aka || []).map(norm).join(' ') + ' ' + norm(it.dir); it._k = sortKey(it.t); it._f = (it.f || []).slice(); });
 
 // franchises
 const FR = {};
@@ -390,6 +422,12 @@ function badges(it) {
   else if (it.fx) h += '<span class="bdg b-FX">EXTRA</span>';
   return h;
 }
+function rateBadges(it) {
+  let h = '';
+  if (typeof it.imdb === 'number') h += '<span class="rb imdb" title="IMDb user rating">★ ' + it.imdb.toFixed(1) + '</span>';
+  if (typeof it.rtAud === 'number') h += '<span class="rb rt" title="Rotten Tomatoes audience score">🍿 ' + it.rtAud + '%</span>';
+  return h ? '<div class="rates">' + h + '</div>' : '';
+}
 const yearTxt = it => it.y ? String(it.y) : (it.d || '');
 const fmtRt = m => m ? (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm' : '';
 
@@ -407,7 +445,7 @@ const filtersActive = () => activeCount() > 0;
 
 function matches(it) {
   if (S.q) { const terms = norm(S.q).split(' ').filter(Boolean); for (const t of terms) if (!it._s.includes(t)) return false; }
-  if (S.rt && !(it.rt && it.rt < S.rt)) return false;
+  if (S.rt && !(it.rt && it.rt <= S.rt)) return false;
   if (S.src === 'phys' && it.o === 0) return false;
   if (S.src === 'dig' && it.o === 1) return false;
   if (S.src === 'both' && it.o !== 2) return false;
@@ -420,7 +458,7 @@ function matches(it) {
   if (S.type === 'movie' && it.tv) return false;
   if (S.type === 'tv' && !it.tv) return false;
   if (S.genres.size && !(it.g || []).some(g => S.genres.has(g))) return false;
-  if (S.dec && (it.d || 'Unknown') !== S.dec) return false;
+  if (S.dec && decOf(it) !== S.dec) return false;
   if (S.dir && it.dir !== S.dir) return false;
   if (S.mpaa.size) { const m = it.m || 'Unknown'; if (!S.mpaa.has(m)) return false; }
   if (S.special && !it.sp) return false;
@@ -450,6 +488,19 @@ function compute() {
   const yr = e => e.stack ? Math.min(...e.mem.map(m => m.y || 9999)) : (e.it.y || null);
   const rt = e => e.stack ? Math.min(...e.mem.map(m => m.rt || 9999)) : (e.it.rt || null);
   const rtl = e => e.stack ? Math.max(...e.mem.map(m => m.rt || 0)) : (e.it.rt || null);
+  // rating of a stack = its best-rated member; unrated = null (sorted last)
+  const rating = f => e => {
+    if (e.stack) { const v = e.mem.map(m => m[f]).filter(v => typeof v === 'number'); return v.length ? Math.max(...v) : null; }
+    return typeof e.it[f] === 'number' ? e.it[f] : null;
+  };
+  const imdbR = rating('imdb'), rtR = rating('rtAud');
+  const byRating = fn => (a, b) => {
+    const ra = fn(a), rb = fn(b);
+    if (ra == null && rb == null) return key(a).localeCompare(key(b));
+    if (ra == null) return 1;
+    if (rb == null) return -1;
+    return (rb - ra) || key(a).localeCompare(key(b));
+  };
   const s = S.sort;
   out.sort((a, b) => {
     if (s === 'az') return key(a).localeCompare(key(b));
@@ -458,6 +509,8 @@ function compute() {
     if (s === 'old') { const ya = yr(a) || 9999, yb = yr(b) || 9999; return (ya - yb) || key(a).localeCompare(key(b)); }
     if (s === 'short') { const ra = rt(a) || 9999, rb = rt(b) || 9999; return (ra - rb) || key(a).localeCompare(key(b)); }
     if (s === 'long') { const ra = rtl(a) || 0, rb = rtl(b) || 0; return (rb - ra) || key(a).localeCompare(key(b)); }
+    if (s === 'imdb') return byRating(imdbR)(a, b);
+    if (s === 'rtaud') return byRating(rtR)(a, b);
     return 0;
   });
   LIST = out;
@@ -465,7 +518,7 @@ function compute() {
 
 // ---------- virtualized grid ----------
 const grid = $('#grid');
-let COLS = 3, TW_PX = 100, GAP = 10, ROW_H = 200, TEXT_H = 58;
+let COLS = 3, TW_PX = 100, GAP = 10, ROW_H = 200, TEXT_H = 76;
 const pool = new Map(); // index -> element
 function layout() {
   const W = grid.clientWidth;
@@ -482,7 +535,7 @@ function tileHTML(e) {
   }
   const it = e.it;
   return '<div class="in"><div class="pos"><div class="art"></div><i class="srcdot s' + it.o + '"></i></div>' +
-    '<div class="tt">' + esc(it.t) + '</div><div class="meta"><span class="yr">' + esc(yearTxt(it)) + '</span>' + badges(it) + '</div></div>';
+    '<div class="tt">' + esc(it.t) + '</div><div class="meta"><span class="yr">' + esc(yearTxt(it)) + '</span>' + badges(it) + '</div>' + rateBadges(it) + '</div>';
 }
 let raf = 0;
 function render(animate) {
@@ -536,7 +589,7 @@ function update(scrollTop) {
   render(true);
   const n = RESULT.length, tiles = LIST.length;
   const stacks = LIST.filter(e => e.stack).length;
-  $('#count').innerHTML = '<b>' + n.toLocaleString() + '</b> title' + (n === 1 ? '' : 's') + (stacks ? ' · ' + tiles + ' tiles' : '') + (S.rt ? ' under ' + S.rt + ' min' : '');
+  $('#count').innerHTML = '<b>' + n.toLocaleString() + '</b> title' + (n === 1 ? '' : 's') + (stacks ? ' · ' + tiles + ' tiles' : '') + (S.rt ? ' · ' + S.rt + ' min or less' : '');
   $('#empty').hidden = n > 0;
   const ac = activeCount();
   $('#fcount').textContent = ac; $('#fcount').classList.toggle('zero', ac === 0);
@@ -544,13 +597,22 @@ function update(scrollTop) {
   syncControls();
 }
 
+// decade bucket from the release year: everything up to 1959 is "1950s & earlier"
+function decOf(it) {
+  const y = it.y;
+  if (typeof y === 'number' && y > 0) return y <= 1959 ? '1950s & earlier' : (Math.floor(y / 10) * 10) + 's';
+  const d = it.d || '';
+  if (d === '1930s' || d === '1940s' || d === '1950s') return '1950s & earlier';
+  return d || 'Unknown';
+}
+
 // ---------- filter panel ----------
 const GENRES = [...new Set(ITEMS.flatMap(i => i.g || []))].sort();
-const DECS = [...new Set(ITEMS.map(i => i.d).filter(Boolean))].sort();
+const DECS = [...new Set(ITEMS.map(decOf).filter(d => d && d !== 'Unknown'))].sort();
 const GCNT = {}; ITEMS.forEach(i => (i.g || []).forEach(g => GCNT[g] = (GCNT[g] || 0) + 1));
 const GENRES_ROW = GENRES.slice().sort((a, b) => (GCNT[b] - GCNT[a]) || a.localeCompare(b));
 $('#genrerow').insertAdjacentHTML('beforeend', '<button class="chip" data-genre="">All</button>' + GENRES_ROW.map(g => '<button class="chip" data-genre="' + esc(g) + '">' + esc(g) + '</button>').join(''));
-if (ITEMS.some(i => !i.d)) DECS.push('Unknown');
+if (ITEMS.some(i => decOf(i) === 'Unknown')) DECS.push('Unknown');
 const DIRS = [...new Set(ITEMS.map(i => i.dir).filter(Boolean))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 const MPAA = ['G', 'PG', 'PG-13', 'R'];
 
@@ -575,7 +637,7 @@ $('#fwrap').innerHTML =
   '<div class="fsec"><h4>More</h4><div class="chips"><button class="chip sm" data-tog="special">★ Special editions</button><button class="chip sm" data-tog="multi">Owned in multiple formats</button></div></div>';
 
 function syncControls() {
-  document.querySelectorAll('#rtrow .rtchip').forEach(b => b.classList.toggle('on', +b.dataset.rt === S.rt));
+  syncRuntime();
   document.querySelectorAll('[data-preset]').forEach(b => {
     const p = b.dataset.preset;
     const on = p === '4k' ? S.preset4k : p === 'phys' ? S.src === 'physonly' : p === 'dig' ? S.src === 'digonly' : p === 'both' ? S.src === 'both' : S.special;
@@ -615,7 +677,54 @@ $('#dirSearch').addEventListener('input', e => { const ds = $('#dirSel'); const 
 function toggleGenre(g) { if (!g) S.genres.clear(); else if (S.genres.has(g)) S.genres.delete(g); else S.genres.add(g); }
 $('#genrerow').addEventListener('click', ev => { const b = ev.target.closest('[data-genre]'); if (!b) return; toggleGenre(b.dataset.genre); update();
   if (b.dataset.genre && S.genres.has(b.dataset.genre)) b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
-$('#rtrow').addEventListener('click', ev => { const b = ev.target.closest('.rtchip'); if (!b) return; const v = +b.dataset.rt; S.rt = S.rt === v ? null : v; update(); });
+// runtime slider: default off; drag/keyboard turns it on; Off button turns it off
+const RT_MIN = 45, RT_MAX = 250, RT_SNAPS = [90, 120, 180], RT_SNAP_DIST = 3;
+let rtLast = 120; // last chosen max, restored when re-enabled by tapping Off
+const rtSlider = $('#rtSlider');
+function snapRt(v) {
+  for (const p of RT_SNAPS) if (Math.abs(v - p) <= RT_SNAP_DIST) return p;
+  return v;
+}
+function syncRuntime() {
+  const on = !!S.rt;
+  const v = on ? S.rt : rtLast;
+  $('#rtrow').classList.toggle('on', on);
+  if (+rtSlider.value !== v) rtSlider.value = v;
+  rtSlider.setAttribute('aria-valuetext', on ? v + ' minutes or less' : 'Runtime filter off');
+  $('#rtVal').textContent = on ? '≤ ' + v + ' min' : 'Any length';
+  const off = $('#rtOff');
+  off.textContent = on ? 'Off' : 'Any';
+  off.title = on ? 'Turn off runtime filter' : 'Runtime filter off (any length)';
+  off.setAttribute('aria-pressed', on ? 'false' : 'true');
+  off.classList.toggle('on', !on);
+  const pct = (v - RT_MIN) / (RT_MAX - RT_MIN) * 100;
+  rtSlider.style.setProperty('--rttrack', on
+    ? 'linear-gradient(90deg,#e0a92f 0%,#e0a92f ' + pct + '%,rgba(255,255,255,.14) ' + pct + '%)'
+    : 'rgba(255,255,255,.14)');
+  document.querySelectorAll('#rtTicks span').forEach(t => t.classList.toggle('hit', on && +t.dataset.tick <= v));
+}
+(function placeTicks() {
+  // align tick labels with the thumb centre (thumb is 24px wide)
+  document.querySelectorAll('#rtTicks span').forEach(t => {
+    const f = (+t.dataset.tick - RT_MIN) / (RT_MAX - RT_MIN);
+    t.style.left = 'calc(' + (f * 100) + '% + ' + (12 - f * 24) + 'px)';
+  });
+})();
+function rtFromSlider() {
+  let v = snapRt(+rtSlider.value);
+  if (+rtSlider.value !== v) rtSlider.value = v;
+  rtLast = v;
+  S.rt = v;
+  update(false);
+}
+rtSlider.addEventListener('input', rtFromSlider);
+rtSlider.addEventListener('change', rtFromSlider);
+rtSlider.addEventListener('pointerdown', () => { if (!S.rt) { S.rt = snapRt(+rtSlider.value); rtLast = S.rt; update(false); } });
+$('#rtOff').addEventListener('click', () => {
+  if (S.rt) { rtLast = S.rt; S.rt = null; }
+  else { S.rt = rtLast; }
+  update(false);
+});
 // quick Movies / TV chips: counts over the whole library
 (() => {
   const tvN = ITEMS.filter(i => i.tv).length, mvN = ITEMS.length - tvN;
@@ -722,6 +831,11 @@ function openDetail(it) {
   if (it.m) sub.push(it.m);
   if (it.tv) sub.push('TV'); if (it.fx) sub.push('Featurette / extra');
   h += sub.map(s => '<span>' + esc(s) + '</span>').join('') + '</div>';
+  h += '<div class="scorebox">' +
+    '<div class="sc imdb' + (typeof it.imdb === 'number' ? '' : ' na') + '"><span class="ico">★</span><span><small>IMDb</small><b>' +
+      (typeof it.imdb === 'number' ? it.imdb.toFixed(1) + '/10' : 'No rating') + '</b></span></div>' +
+    '<div class="sc rt' + (typeof it.rtAud === 'number' ? '' : ' na') + '"><span class="ico">🍿</span><span><small>RT Audience</small><b>' +
+      (typeof it.rtAud === 'number' ? it.rtAud + '%' : 'No score') + '</b></span></div></div>';
   h += '<div class="own"><span class="pill o' + it.o + '">' + own + '</span>' + (it.sp ? '<span class="pill o2">★ Special edition</span>' : '') + '</div>';
   // formats
   const fr = [];
