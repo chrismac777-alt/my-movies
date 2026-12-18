@@ -262,6 +262,49 @@ main{padding:12px 10px calc(40px + var(--sab))}
 .franlink .fl{flex:1;font-weight:700}
 .franlink .fl small{display:block;font-weight:500;color:var(--mut);font-size:12px}
 
+
+/* v11 person drilldown */
+.crew .pc{cursor:pointer;border-radius:12px;padding:4px 0 2px;transition:transform .15s,background .2s;-webkit-tap-highlight-color:transparent}
+.crew .pc:hover,.crew .pc:focus-visible{background:rgba(255,255,255,.04);outline:none}
+.crew .pc:hover .hs,.crew .pc:focus-visible .hs{box-shadow:0 0 0 2.5px rgba(242,193,78,.95),0 4px 14px rgba(242,193,78,.25)}
+.crew .pc:active{transform:scale(.94)}
+.crew .pc:focus-visible{box-shadow:0 0 0 2px rgba(242,193,78,.6)}
+#psheet{background:radial-gradient(120% 40% at 50% 0%,#1b1428 0%,#0c0c12 60%)}
+.pback{position:absolute;top:14px;left:14px;z-index:5;height:34px;padding:0 13px 0 9px;border-radius:17px;background:rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;gap:3px;font-size:13.5px;font-weight:700;color:#fff;transition:transform .15s}
+.pback:active{transform:scale(.94)}
+.pback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.phead{flex:none;position:relative;padding:50px 20px 14px;display:flex;align-items:center;gap:16px}
+.phead .hs{flex:none;width:96px;height:96px;border-radius:50%;background-color:#16131c;background-repeat:no-repeat;
+  box-shadow:0 0 0 2px rgba(242,193,78,.55),0 10px 28px rgba(0,0,0,.55)}
+.phead .hs.mono{display:grid;place-items:center;background:linear-gradient(135deg,#2a2236,#121016);color:#cbb27a;font-weight:800;font-size:30px;letter-spacing:1px}
+.phead .pi{min-width:0;flex:1;padding-right:30px}
+.phead .pk{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#cbb27a;font-weight:700}
+.phead h2{margin:3px 0 7px;font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere}
+.phead .psum{color:var(--mut);font-size:13px;line-height:1.35}
+.phead .imdbp{display:inline-flex;align-items:center;gap:3px;margin-top:7px;font-size:12px;font-weight:800;color:#1a1206;background:#f5c518;border-radius:7px;padding:2px 7px;text-decoration:none}
+.pfilters{flex:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 10px;border-bottom:1px solid var(--line)}
+.pfilters::-webkit-scrollbar{display:none}
+.pfilters button{flex:none;height:32px;padding:0 12px;border-radius:16px;font-size:12.5px;font-weight:700;color:#d8d5df;background:rgba(255,255,255,.05);border:1px solid var(--line);transition:background .2s,color .2s}
+.pfilters button.on{background:linear-gradient(135deg,#f2c14e,#d99a2b);color:#1a1206;border-color:transparent}
+.pscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 12px calc(26px + var(--sab))}
+.frow{display:flex;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.05);border-radius:12px;text-decoration:none;color:inherit;cursor:pointer;transition:background .2s}
+.frow:active{background:rgba(255,255,255,.05)}
+.frow.owned{background:linear-gradient(90deg,rgba(242,193,78,.09),rgba(242,193,78,.02));box-shadow:inset 2px 0 0 rgba(242,193,78,.8)}
+.frow .th{position:relative;width:46px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;flex:none;background:#16161e;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.frow .th .art{position:absolute;inset:0;background-repeat:no-repeat;background-color:#16161e}
+.frow .th.noart{display:grid;place-items:center;color:var(--dim);font-size:18px;border:1px solid var(--line)}
+.frow .fi{flex:1;min-width:0}
+.frow .ft{font-size:14.5px;font-weight:700;line-height:1.25}
+.frow .fm{margin-top:4px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--mut)}
+.frow .rb2{font-size:11.5px;font-weight:800;color:#f5c518}
+.frow .role{font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.07);color:#cfcbd8}
+.frow .role.d{color:#ffe6a3;background:rgba(242,193,78,.12)}
+.frow .own2{font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:1px 7px;border-radius:8px;background:linear-gradient(135deg,#f2c14e,#d99a2b);color:#1a1206}
+.frow .go{flex:none;color:var(--dim);font-size:18px;padding:0 4px}
+.frow.owned .go{color:#f2c14e}
+.pmsg{padding:30px 10px;text-align:center;color:var(--mut);font-size:14px}
+.pmore{display:block;margin:14px auto 4px;padding:9px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:700;font-size:13px}
 /* franchise sheet */
 .fhead{position:relative;padding:34px 20px 14px;flex:none;overflow:hidden}
 .fhead .bg{position:absolute;inset:-40px;background-repeat:no-repeat;background-size:cover;filter:blur(30px) saturate(1.3) brightness(.6);transform:scale(1.3)}
@@ -365,6 +408,13 @@ main{padding:12px 10px calc(40px + var(--sab))}
 <main><div id="grid"></div><div class="empty" id="empty" hidden><div class="big">🎬</div>Nothing matches these filters.<br><button class="link" id="emptyClear">Clear all filters</button></div></main>
 
 <button id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button>
+
+<div class="sheet" id="psheet" role="dialog" aria-modal="true" aria-label="Person">
+  <div class="grab"></div><button class="pback" id="pback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Back</button><button class="x" data-close aria-label="Close">×</button>
+  <div class="phead" id="phead"></div>
+  <div class="pfilters" id="pfilters"></div>
+  <div class="pscroll" id="pscroll"></div>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -778,42 +828,194 @@ $('#totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 
 
 // ---------- sheets ----------
 const scrim = $('#scrim');
-let openSheets = [];
-let pushed = 0;      // history entries we pushed (one per open sheet, so Back closes one sheet at a time)
-let ignorePop = 0;   // popstate events caused by our own history.back() when a sheet is closed from the UI
-function restack() {
-  // later sheets in the stack always render above earlier ones (e.g. details opened from a franchise group)
-  openSheets.forEach((el, i) => { el.style.zIndex = String(51 + i); });
+// v11: the stack holds *views* (movie detail, franchise group, person drilldown), so the same sheet
+// element can appear several times in the history (movie -> person -> another movie -> ...).
+// Later views always render above earlier ones (e.g. details opened from a franchise group).
+let openSheets = [];   // DOM elements currently visible, in stacking order (kept for compatibility)
+let viewStack = [];    // logical views, bottom -> top
+let pushed = 0;        // history entries we pushed (one per open view, so Back closes one view at a time)
+let ignorePop = 0;     // popstate events caused by our own history.back() when a view is closed from the UI
+const sheetScroll = el => el.id === 'detail' ? $('#dscroll') : el.id === 'psheet' ? $('#pscroll') : el.querySelector('.dscroll');
+function syncSheets() {
+  const els = [];
+  viewStack.forEach(v => { const at = els.indexOf(v.el); if (at !== -1) els.splice(at, 1); els.push(v.el); });
+  document.querySelectorAll('.sheet').forEach(el => {
+    if (els.includes(el)) el.classList.add('on');
+    else { el.classList.remove('on'); el.style.zIndex = ''; }
+  });
+  els.forEach((el, i) => { el.style.zIndex = String(51 + i); });
+  openSheets = els;
+  if (els.length) { scrim.classList.add('on'); document.body.style.overflow = 'hidden'; }
+  else { scrim.classList.remove('on'); document.body.style.overflow = ''; }
 }
-function showSheet(el) {
-  el.classList.add('on'); scrim.classList.add('on');
-  const at = openSheets.indexOf(el);
-  if (at === -1) {
-    openSheets.push(el);
-    try { history.pushState({ mm: openSheets.length }, ''); pushed++; } catch(e) {}
-  } else if (at !== openSheets.length - 1) {
-    // already open underneath another sheet (e.g. details -> collection link -> title in the group):
-    // bring it to the front; the stack keeps one entry per sheet
-    openSheets.splice(at, 1); openSheets.push(el);
-  }
-  restack();
-  document.body.style.overflow = 'hidden';
+let rerendering = false;   // re-rendering a view underneath after Back must not push a new view/history entry
+function navShow(v) {
+  if (rerendering) { syncSheets(); return; }
+  const top = viewStack[viewStack.length - 1];
+  if (top) { const sc = sheetScroll(top.el); top.scroll = sc ? sc.scrollTop : 0; }
+  viewStack.push(v);
+  syncSheets();
+  try { history.pushState({ mm: viewStack.length }, ''); pushed++; } catch(e) {}
 }
+function showSheet(el) { navShow({ k: 'other', el }); }
+function topViewFor(el) { for (let i = viewStack.length - 1; i >= 0; i--) if (viewStack[i].el === el) return viewStack[i]; return null; }
 function closeTop(fromPop) {
-  const el = openSheets.pop(); if (!el) return;
-  el.classList.remove('on');
-  el.style.zIndex = '';
-  restack();
-  if (!openSheets.length) { scrim.classList.remove('on'); document.body.style.overflow = ''; }
+  const v = viewStack.pop(); if (!v) return;
+  const prevSame = topViewFor(v.el);
+  if (prevSame && prevSame.rerender) prevSame.rerender();
+  syncSheets();
+  if (prevSame && prevSame.scroll != null) { const sc = sheetScroll(prevSame.el); if (sc) sc.scrollTop = prevSame.scroll; }
   if (fromPop) { if (pushed > 0) pushed--; }
   else if (pushed > 0) { pushed--; ignorePop++; try { history.back(); } catch(e) { ignorePop--; } }
 }
 window.addEventListener('popstate', () => {
   if (ignorePop > 0) { ignorePop--; return; }
-  if (openSheets.length) closeTop(true);   // Android back closes only the top sheet (details -> group -> grid)
+  if (viewStack.length) closeTop(true);   // Android/browser back closes only the top view
 });
-scrim.addEventListener('click', () => closeTop());   // backdrop tap closes only the top sheet
+scrim.addEventListener('click', () => closeTop());   // backdrop tap closes only the top view
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeTop()));
+$('#pback').addEventListener('click', () => closeTop());
+$('#psheet [data-close]').addEventListener('click', () => closeTop());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && viewStack.length) { e.preventDefault(); closeTop(); } });
+
+// ---------- v11: full filmographies (lazy-loaded shards filmo-0..7.json) ----------
+const FILMO_SHARDS = 8;
+const filmoCache = {};
+function personNconst(pid) { const p = window.MOVIE_CAST && MOVIE_CAST.people[pid]; return p ? p[p.length - 1] : ''; }
+function loadFilmo(pid) {
+  const s = pid % FILMO_SHARDS;
+  if (!filmoCache[s]) filmoCache[s] = fetch('filmo-' + s + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .catch(e => { delete filmoCache[s]; throw e; });
+  return filmoCache[s].then(d => d[pid] || []);
+}
+const FTYPE = ['', 'TV movie', 'Video', 'TV series', 'Miniseries'];
+function headshotHTML(p, z) {
+  const C = window.MOVIE_CAST, nm = p[0];
+  if (typeof p[1] === 'number') {
+    const sh = C.sheets[p[1] - 1];
+    return '<div class="hs" role="img" aria-label="' + esc(nm) + '" style="background-image:url(' + sh[0] + ');background-size:' + (C.grid * z) + 'px ' + (sh[1] * z) + 'px;background-position:-' + (p[2] * z) + 'px -' + (p[3] * z) + 'px"></div>';
+  }
+  const ini = nm.split(/\s+/).filter(w => /^[A-Za-z\u00C0-\u024F]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  return '<div class="hs mono" aria-hidden="true">' + esc(ini) + '</div>';
+}
+const PSTATE = { pid: null, rows: [], filter: 'all', shown: 0 };
+const PAGE = 60;
+function libIndexByImdb() { return null; }
+function filmRowsFor(pid, rows) {
+  // rows from IMDb; make sure every library title that credits this person is present & linked
+  const out = rows.map(r => r.slice());
+  const byT = new Map();
+  out.forEach(r => byT.set('tt' + r[0], r));
+  ITEMS.forEach(it => {
+    const d = (it.cd || []).includes(pid), a = (it.cc || []).includes(pid);
+    if (!d && !a) return;
+    const r = it.imdbId && byT.get(it.imdbId);
+    if (r) { if (r[6] < 0) r[6] = it._i; return; }
+    if (out.some(x => x[6] === it._i)) return;
+    out.push([it.imdbId ? it.imdbId.slice(2) : '', it.t, it.y || null, it.tv ? 3 : 0, (d ? 1 : 0) | (a ? 2 : 0), typeof it.imdb === 'number' ? it.imdb : null, it._i]);
+  });
+  out.sort((a, b) => ((b[2] || -1) - (a[2] || -1)) || String(a[1]).localeCompare(String(b[1])));
+  return out;
+}
+function renderPersonHead(pid, rows) {
+  const p = MOVIE_CAST.people[pid];
+  const owned = new Set(rows.filter(r => r[6] >= 0).map(r => r[6])).size;
+  const nc = personNconst(pid);
+  const nd = rows.filter(r => r[4] & 1).length, na = rows.filter(r => r[4] & 2).length;
+  $('#phead').innerHTML = headshotHTML(p, 96) + '<div class="pi"><div class="pk">' +
+    (nd && na ? 'Director &amp; actor' : nd ? 'Director' : 'Actor') + '</div><h2>' + esc(p[0]) + '</h2>' +
+    '<div class="psum">' + (rows ? rows.length + ' film' + (rows.length === 1 ? '' : 's') + ' &amp; show' + (rows.length === 1 ? '' : 's') + ' · ' : '') +
+    owned + ' in your library</div>' +
+    (/^nm\d+$/.test(nc) ? '<a class="imdbp" href="https://www.imdb.com/name/' + nc + '/" target="_blank" rel="noopener">IMDb ↗</a>' : '') + '</div>';
+}
+function renderFilters(rows) {
+  const n = { all: rows.length, lib: rows.filter(r => r[6] >= 0).length, dir: rows.filter(r => r[4] & 1).length, act: rows.filter(r => r[4] & 2).length };
+  const pills = [['all', 'All', n.all]];
+  if (n.lib) pills.push(['lib', 'In Your Library', n.lib]);
+  if (n.dir && n.act) { pills.push(['dir', 'Directed', n.dir]); pills.push(['act', 'Acted In', n.act]); }
+  if (!pills.some(p => p[0] === PSTATE.filter)) PSTATE.filter = 'all';
+  $('#pfilters').innerHTML = pills.map(p => '<button type="button" data-f="' + p[0] + '" class="' + (PSTATE.filter === p[0] ? 'on' : '') + '">' + p[1] + ' (' + p[2] + ')</button>').join('');
+  $('#pfilters').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { PSTATE.filter = b.dataset.f; PSTATE.shown = 0; renderFilters(rows); renderFilmoList(true); }));
+}
+function filteredRows() {
+  const f = PSTATE.filter, rows = PSTATE.rows;
+  if (f === 'lib') return rows.filter(r => r[6] >= 0);
+  if (f === 'dir') return rows.filter(r => r[4] & 1);
+  if (f === 'act') return rows.filter(r => r[4] & 2);
+  return rows;
+}
+function filmoRowHTML(r) {
+  const owned = r[6] >= 0, it = owned ? ITEMS[r[6]] : null;
+  const title = it ? it.t : r[1];
+  const roles = [];
+  if (r[4] & 1) roles.push('<span class="role d">Director</span>');
+  if (r[4] & 2) roles.push('<span class="role">Cast</span>');
+  const meta = ['<span>' + (r[2] || 'Year unknown') + '</span>'];
+  if (FTYPE[r[3]]) meta.push('<span>' + FTYPE[r[3]] + '</span>');
+  meta.push(...roles);
+  const rating = it && typeof it.imdb === 'number' ? it.imdb : r[5];
+  if (typeof rating === 'number') meta.push('<span class="rb2" title="IMDb user rating">★ ' + rating.toFixed(1) + '</span>');
+  if (owned) { meta.push('<span class="own2">OWNED</span>'); meta.push(badges(it)); }
+  const th = owned ? '<div class="th"><div class="art"></div></div>' : '<div class="th noart" aria-hidden="true">' + (r[3] >= 3 ? '📺' : '🎬') + '</div>';
+  const inner = th + '<div class="fi"><div class="ft">' + esc(title) + '</div><div class="fm">' + meta.join('') + '</div></div><span class="go">' + (owned ? '›' : '↗') + '</span>';
+  if (owned) return '<div class="frow owned" role="button" tabindex="0" data-i="' + r[6] + '">' + inner + '</div>';
+  if (r[0]) return '<a class="frow" href="https://www.imdb.com/title/tt' + r[0] + '/" target="_blank" rel="noopener">' + inner + '</a>';
+  return '<div class="frow">' + inner + '</div>';
+}
+function renderFilmoList(reset) {
+  const sc = $('#pscroll');
+  const rows = filteredRows();
+  if (reset) { sc.innerHTML = ''; PSTATE.shown = 0; sc.scrollTop = 0; }
+  const more = sc.querySelector('.pmore'); if (more) more.remove();
+  if (!rows.length) { sc.innerHTML = '<div class="pmsg">No titles to show.</div>'; return; }
+  const next = rows.slice(PSTATE.shown, PSTATE.shown + PAGE);
+  sc.insertAdjacentHTML('beforeend', next.map(filmoRowHTML).join(''));
+  PSTATE.shown += next.length;
+  sc.querySelectorAll('.frow.owned:not([data-wired])').forEach(el => {
+    el.dataset.wired = '1';
+    const it = ITEMS[+el.dataset.i];
+    paintArt(el.querySelector('.art'), it, 46);
+    const go = () => openDetail(it);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  if (PSTATE.shown < rows.length) {
+    sc.insertAdjacentHTML('beforeend', '<button type="button" class="pmore">Show more (' + (rows.length - PSTATE.shown) + ' left)</button>');
+    sc.querySelector('.pmore').addEventListener('click', () => renderFilmoList(false));
+  }
+}
+function renderPerson(pid) {
+  const p = MOVIE_CAST.people[pid]; if (!p) return;
+  PSTATE.pid = pid; PSTATE.rows = []; PSTATE.filter = 'all'; PSTATE.shown = 0;
+  renderPersonHead(pid, []);
+  $('#pfilters').innerHTML = '';
+  const sc = $('#pscroll');
+  sc.innerHTML = '<div class="pmsg">Loading filmography…</div>';
+  sc.scrollTop = 0;
+  loadFilmo(pid).then(rows => {
+    if (PSTATE.pid !== pid || topViewFor($('#psheet')) == null) return;
+    PSTATE.rows = filmRowsFor(pid, rows);
+    renderPersonHead(pid, PSTATE.rows);
+    renderFilters(PSTATE.rows);
+    renderFilmoList(true);
+  }).catch(() => {
+    if (PSTATE.pid !== pid) return;
+    // offline and not cached yet: fall back to the titles in the library
+    PSTATE.rows = filmRowsFor(pid, []);
+    renderPersonHead(pid, []);
+    renderFilters(PSTATE.rows);
+    renderFilmoList(true);
+    sc.insertAdjacentHTML('afterbegin', '<div class="pmsg">Full filmography unavailable offline yet · showing your library</div>');
+  });
+}
+function openPerson(pid) {
+  if (!window.MOVIE_CAST) return;
+  renderPerson(pid);
+  const v = { k: 'person', pid, el: $('#psheet') };
+  v.rerender = () => { renderPerson(pid); };
+  navShow(v);
+}
+
 // swipe down to close
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null, dy = 0;
@@ -841,14 +1043,14 @@ function personCard(i) {
   const C = window.MOVIE_CAST; const p = C && C.people[i]; if (!p) return '';
   const nm = p[0];
   let ph;
-  if (p.length >= 4) {
+  if (typeof p[1] === 'number') {
     const z = 64, sh = C.sheets[p[1] - 1];
     ph = '<div class="hs" role="img" aria-label="' + esc(nm) + '" style="background-image:url(' + sh[0] + ');background-size:' + (C.grid * z) + 'px ' + (sh[1] * z) + 'px;background-position:-' + (p[2] * z) + 'px -' + (p[3] * z) + 'px"></div>';
   } else {
     const ini = nm.split(/\s+/).filter(w => /^[A-Za-z\u00C0-\u024F]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
     ph = '<div class="hs mono" aria-hidden="true">' + esc(ini) + '</div>';
   }
-  return '<div class="pc" title="' + esc(nm) + '">' + ph + '<div class="nm">' + esc(nm) + '</div></div>';
+  return '<button type="button" class="pc" data-p="' + i + '" aria-label="' + esc(nm) + ' - see their full filmography">' + ph + '<div class="nm">' + esc(nm) + '</div></button>';
 }
 function crewHTML(it) {
   if (!window.MOVIE_CAST) return '';
@@ -903,7 +1105,10 @@ function openDetail(it) {
   if (dl) dl.addEventListener('click', e => { e.preventDefault(); closeTop(); S.dir = it.dir; update(); });
   const fl = sc.querySelector('.franlink');
   if (fl) fl.addEventListener('click', () => openFranchise(it.fr, FR[it.fr].slice().sort(byRelease)));
-  showSheet($('#detail'));
+  sc.querySelectorAll('.crew .pc[data-p]').forEach(b => b.addEventListener('click', () => openPerson(+b.dataset.p)));
+  const dv = { k: 'detail', it, el: $('#detail') };
+  dv.rerender = () => { rerendering = true; try { openDetail(it); } finally { rerendering = false; } };
+  navShow(dv);
 }
 
 function openFranchise(name, mem) {
@@ -922,7 +1127,9 @@ function openFranchise(name, mem) {
     el.addEventListener('click', () => openDetail(ITEMS[+el.dataset.i]));
   });
   head.parentElement.querySelector('.dscroll').scrollTop = 0;
-  showSheet($('#frsheet'));
+  const fv = { k: 'fr', name, mem, el: $('#frsheet') };
+  fv.rerender = () => { rerendering = true; try { openFranchise(name, mem); } finally { rerendering = false; } };
+  navShow(fv);
 }
 
 // ---------- random pick ----------
@@ -988,7 +1195,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (reloaded) return; reloaded = true; location.reload();
   });
 }
-window.MM = { S, get LIST() { return LIST; }, get RESULT() { return RESULT; }, FR, ITEMS, update, openDetail, openFranchise };
+window.MM = { openPerson, get views() { return viewStack.map(v => v.k + ':' + (v.it ? v.it.t : v.pid != null ? MOVIE_CAST.people[v.pid][0] : v.name || '')); }, S, get LIST() { return LIST; }, get RESULT() { return RESULT; }, FR, ITEMS, update, openDetail, openFranchise };
 })();
 </script>
 </body>
