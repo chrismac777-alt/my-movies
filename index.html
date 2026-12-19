@@ -365,6 +365,13 @@ main{padding:12px 10px calc(40px + var(--sab))}
 #totop.on{opacity:1;transform:none;pointer-events:auto}
 #totop svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v16 TV remote focus ring: only visible while navigating with remote/keyboard (body.tv-nav) */
+body.tv-nav .tvfocus{outline:5px solid #ffd75e!important;outline-offset:4px;box-shadow:0 0 0 3px rgba(0,0,0,.85),0 0 22px 8px rgba(255,205,70,.9),0 0 60px 18px rgba(255,190,50,.45)!important;z-index:5;border-radius:10px}
+body.tv-nav .tile.tvfocus{z-index:6}
+body.tv-nav .tile.tvfocus .in{transform:scale(1.07) translateY(-6px);transition:transform .16s}
+body.tv-nav :focus{outline:none}
+body.tv-nav .tvfocus:focus{outline:5px solid #ffd75e!important}
 </style>
 </head>
 <body>
@@ -1214,6 +1221,352 @@ rand.addEventListener('click', () => {
   if (!rDone) land();
   else { clearTimeout(rTimer); rand.classList.remove('on'); openDetail(rPick); }
 });
+
+
+// ======================= v16: TV remote / D-pad navigation =======================
+(function tvnav(){
+  const TVMODE = /web0s|webos|netcast/i.test(navigator.userAgent);
+  let cur = null, curKey = null;
+  let lastGrid = 0;
+  const focusBack = [];
+  const isInput = el => !!el && ((el.tagName === 'INPUT' && el.type !== 'range' && el.type !== 'checkbox' && el.type !== 'radio') || el.tagName === 'TEXTAREA');
+  const topSheet = () => { const v = viewStack[viewStack.length - 1]; return v ? v.el : null; };
+  const randOpen = () => rand.classList.contains('on');
+  const tvOn = () => document.body.classList.contains('tv-nav');
+  function visible(el) {
+    if (!el || el.disabled) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+    const f = el.closest('#filters'); if (f && !f.classList.contains('open')) return false;
+    if (el.id === 'qClr' && !$('#searchWrap').classList.contains('has')) return false;
+    if (!topSheet() && $('#filters').classList.contains('open') && !f && el.closest('#grid')) return false;
+    return true;
+  }
+  const SEL = 'button,a[href],input,select,textarea,label.toggle,[tabindex="0"],.fitem';
+  function candidates() {
+    const sh = topSheet();
+    if (sh) return [...sh.querySelectorAll(SEL)].filter(visible);
+    return [...document.querySelectorAll(SEL + ',#grid .tile')].filter(el => !el.closest('.sheet') && el.id !== 'totop' && !el.closest('#splash') && !el.closest('#rand')).filter(visible);
+  }
+  function keyOf(el) {
+    if (!el) return null;
+    if (el.classList.contains('tile')) return { k: 'tile', i: +el.dataset.i };
+    if (el.id) return { k: 'id', id: el.id };
+    const sh = el.closest('.sheet');
+    const d = Object.keys(el.dataset || {}).sort().map(x => x + '=' + el.dataset[x]).join('&');
+    const cls = String(el.className).split(' ').filter(c => c && c !== 'tvfocus').sort().join(' ');
+    return { k: 'ds', sheet: sh ? sh.id : '', tag: el.tagName, cls, d, txt: (el.textContent || '').trim().slice(0, 40) };
+  }
+  function findKey(k) {
+    if (!k) return null;
+    if (k.k === 'tile') return pool.get(k.i) || null;
+    if (k.k === 'id') return document.getElementById(k.id);
+    const root = k.sheet ? document.getElementById(k.sheet) : document.body;
+    if (!root) return null;
+    for (const el of root.querySelectorAll(SEL)) {
+      const kk = keyOf(el);
+      if (kk.tag === k.tag && kk.cls === k.cls && kk.d === k.d && (k.d || kk.txt === k.txt)) return el;
+    }
+    // chips whose count text changed: match on class + dataset only
+    if (k.d) for (const el of root.querySelectorAll(SEL)) { const kk = keyOf(el); if (kk.tag === k.tag && kk.cls === k.cls && kk.d === k.d) return el; }
+    return null;
+  }
+  function scrollToEl(el) {
+    if (el.classList.contains('tile')) {
+      const r = Math.floor(+el.dataset.i / COLS);
+      const gridTop = window.scrollY + grid.getBoundingClientRect().top;
+      const hdrH = $('#hdr').getBoundingClientRect().bottom;
+      const y = gridTop + r * ROW_H;
+      const top = r === 0 ? 0 : Math.max(0, y - hdrH - (window.innerHeight - hdrH - ROW_H) / 2);
+      const er = el.getBoundingClientRect();
+      if (er.top < hdrH + 4 || er.bottom > window.innerHeight - 4) window.scrollTo({ top, behavior: 'smooth' });
+      return;
+    }
+    const inRow = el.closest('#genrerow,#presets,#pfilters');
+    try { el.scrollIntoView({ block: inRow ? 'nearest' : 'center', inline: 'nearest', behavior: 'smooth' }); } catch(e) { el.scrollIntoView(); }
+    if (el.closest('#hdr') && !el.closest('#filters') && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function setFocus(el, scroll) {
+    if (!el) return false;
+    document.querySelectorAll('.tvfocus').forEach(x => x.classList.remove('tvfocus'));
+    if (!el.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute('tabindex', '-1');
+    el.classList.add('tvfocus');
+    if (isInput(el)) { if (document.activeElement !== el && document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur(); }
+    else try { el.focus({ preventScroll: true }); } catch(e) {}
+    cur = el; curKey = keyOf(el);
+    if (el.classList.contains('tile')) lastGrid = +el.dataset.i;
+    if (scroll !== false) scrollToEl(el);
+    return true;
+  }
+  function enterTV() { document.body.classList.add('tv-nav'); }
+  function firstTile() {
+    render(false);
+    const hdrB = $('#hdr').getBoundingClientRect().bottom;
+    let best = null, bi = Infinity;
+    for (const [i, el] of pool) { const r = el.getBoundingClientRect(); if (r.bottom > hdrB + 10 && i < bi) { bi = i; best = el; } }
+    if (best) return best;
+    const ks = [...pool.keys()].sort((a, b) => a - b);
+    return ks.length ? pool.get(ks[0]) : ($('#emptyClear') && visible($('#emptyClear')) ? $('#emptyClear') : null);
+  }
+  function ensureFocus() {
+    if (cur && cur.isConnected && cur.classList.contains('tvfocus') && visible(cur)) {
+      const sh = topSheet(); if (!sh || sh.contains(cur)) return true;
+    }
+    const sh = topSheet();
+    const el = findKey(curKey);
+    if (el && visible(el) && (!sh || sh.contains(el))) return setFocus(el, false);
+    if (sh) { const c = candidates(); return c.length ? setFocus(c[0]) : false; }
+    const t = pool.get(lastGrid) || firstTile();
+    return t ? setFocus(t) : false;
+  }
+  function tileAt(i) {
+    if (i < 0 || i >= LIST.length) return null;
+    if (!pool.has(i)) {
+      const r = Math.floor(i / COLS);
+      const gridTop = window.scrollY + grid.getBoundingClientRect().top;
+      window.scrollTo(0, Math.max(0, gridTop + r * ROW_H - window.innerHeight / 2));
+      render(false);
+    }
+    return pool.get(i) || null;
+  }
+  function nearestHeaderAbove() {
+    const hc = candidates().filter(el => !el.classList.contains('tile'));
+    if (!hc.length) return null;
+    const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2;
+    // lowest header row first, then closest horizontally
+    let maxB = -Infinity; hc.forEach(el => { maxB = Math.max(maxB, el.getBoundingClientRect().bottom); });
+    const low = hc.filter(el => el.getBoundingClientRect().bottom > maxB - 12);
+    let best = null, bs = Infinity;
+    for (const el of low) { const r = el.getBoundingClientRect(); const dx = Math.abs(r.left + r.width / 2 - cx); if (dx < bs) { bs = dx; best = el; } }
+    return best;
+  }
+  function spatial(dir, list) {
+    const a = cur.getBoundingClientRect();
+    const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = Infinity;
+    for (const el of list) {
+      if (el === cur) continue;
+      const b = el.getBoundingClientRect();
+      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const dx = bx - ax, dy = by - ay;
+      let prim, orth, ov;
+      if (dir === 'left' || dir === 'right') {
+        if (dir === 'left' ? dx > -4 : dx < 4) continue;
+        prim = Math.abs(dx); orth = Math.abs(dy);
+        ov = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ov <= 0 && orth > Math.min(a.height, b.height) * 0.75) continue;
+      } else {
+        if (dir === 'up' ? dy > -4 : dy < 4) continue;
+        prim = Math.abs(dy); orth = Math.abs(dx);
+        ov = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      }
+      let s;
+      if (dir === 'left' || dir === 'right') s = prim + orth * 3 + (ov > 0 ? 0 : 60);
+      else {
+        // vertical: prefer the nearest row (edge distance), then horizontal alignment / overlap
+        const edge = dir === 'down' ? Math.max(0, b.top - a.bottom) : Math.max(0, a.top - b.bottom);
+        const gapx = ov > 0 ? 0 : (bx > ax ? b.left - a.right : a.left - b.right);
+        s = edge * 4 + prim * 0.25 + Math.max(0, gapx) * 2 + orth * 0.5;
+      }
+      if (s < bs) { bs = s; best = el; }
+    }
+    return best;
+  }
+  function gridMove(dir) {
+    const i = +cur.dataset.i, c = i % COLS;
+    let j = -1;
+    if (dir === 'left') { if (c > 0) j = i - 1; }
+    else if (dir === 'right') { if (c < COLS - 1 && i + 1 < LIST.length) j = i + 1; }
+    else if (dir === 'down') { if (i + COLS < LIST.length) j = i + COLS; else if (Math.floor(i / COLS) < Math.floor((LIST.length - 1) / COLS)) j = LIST.length - 1; }
+    else if (dir === 'up') {
+      if (i - COLS >= 0) j = i - COLS;
+      else { const h = nearestHeaderAbove(); if (h) setFocus(h); return; }
+    }
+    if (j < 0) return;
+    const t = tileAt(j); if (t) setFocus(t);
+  }
+  function move(dir) {
+    const sh = topSheet();
+    if (!ensureFocus()) return;
+    if (cur.classList.contains('tile') && !sh) { gridMove(dir); return; }
+    const list = candidates();
+    if (!sh && dir === 'down' && !cur.closest('#filters')) {
+      const nxt = spatial('down', list.filter(el => !el.classList.contains('tile')));
+      if (nxt) { setFocus(nxt); return; }
+      // header/filter controls -> grid: nearest tile below, prefer same column as current
+      const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2;
+      const tiles = [...pool.values()].filter(el => el.getBoundingClientRect().bottom > cr.bottom);
+      if (tiles.length) {
+        tiles.sort((p, q) => { const a = p.getBoundingClientRect(), b = q.getBoundingClientRect(); return (Math.round(a.top / 20) - Math.round(b.top / 20)) || (Math.abs(a.left + a.width / 2 - cx) - Math.abs(b.left + b.width / 2 - cx)); });
+        setFocus(tiles[0]); return;
+      }
+      const t = firstTile(); if (t) setFocus(t); return;
+    }
+    if (!sh && dir === 'up' && cur.closest('#filters')) {
+      const nxt = spatial('up', list);
+      if (nxt) { setFocus(nxt); return; }
+    }
+    const nxt = spatial(dir, list);
+    if (nxt) { setFocus(nxt); return; }
+    if (sh && (dir === 'down' || dir === 'up')) {
+      const box = sheetScroll(sh);
+      if (box && box.scrollHeight > box.clientHeight + 4) box.scrollBy({ top: (dir === 'down' ? 1 : -1) * box.clientHeight * 0.6, behavior: 'smooth' });
+    }
+  }
+  function pageMove(down) {
+    const sh = topSheet();
+    if (sh) { const box = sheetScroll(sh); if (box) box.scrollBy({ top: (down ? 1 : -1) * box.clientHeight * 0.85, behavior: 'smooth' }); return; }
+    ensureFocus();
+    if (cur && cur.classList.contains('tile')) {
+      const per = Math.max(1, Math.floor((window.innerHeight - $('#hdr').getBoundingClientRect().bottom) / ROW_H)) * COLS;
+      const j = Math.max(0, Math.min(LIST.length - 1, +cur.dataset.i + (down ? per : -per)));
+      const t = tileAt(j); if (t) setFocus(t);
+    } else window.scrollBy({ top: (down ? 1 : -1) * window.innerHeight * 0.85, behavior: 'smooth' });
+  }
+  let pendingKey = null;
+  function activate() {
+    if (randOpen()) { rand.click(); return; }
+    if (!ensureFocus()) return;
+    const el = cur;
+    if (isInput(el)) { try { el.focus({ preventScroll: true }); } catch(e) { el.focus(); } return; }
+    if (el.tagName === 'SELECT') { try { if (el.showPicker) el.showPicker(); else el.click(); } catch(e) { el.click(); } return; }
+    if (el.tagName === 'INPUT' && el.type === 'range') return;
+    const k = keyOf(el);
+    el.click();
+    if (!el.classList.contains('tile')) {
+      setTimeout(() => {
+        if (topSheet() || !tvOn()) return;
+        if (el.isConnected && visible(el)) setFocus(el, false);
+        else { const kk = findKey(k); if (kk && visible(kk)) setFocus(kk, false); else ensureFocus(); }
+      }, 80);
+    }
+  }
+  function back() {
+    if (randOpen()) { rand.classList.remove('on'); clearTimeout(rTimer); return true; }
+    const ae = document.activeElement;
+    if (isInput(ae)) {
+      ae.blur();
+      const sh = topSheet();
+      if (sh) { const c = candidates(); if (c.length) setFocus(c[0]); }
+      else { const t = pool.get(lastGrid) || firstTile(); if (t) setFocus(t); }
+      return true;
+    }
+    if (viewStack.length) { closeTop(); return true; }
+    if ($('#q').value) { $('#q').value = ''; S.q = ''; update(); setTimeout(() => { const t = firstTile(); if (t) setFocus(t); }, 30); return true; }
+    const f = $('#filters');
+    if (f.classList.contains('open')) { f.classList.remove('open'); $('#btnFilters').classList.remove('on'); setFocus($('#btnFilters')); return true; }
+    if (window.scrollY > 20) { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { const t = firstTile(); if (t) setFocus(t, false); }, 50); return true; }
+    return false;
+  }
+  // view open/close hooks: move focus into opened view, restore opener on close
+  const _navShow = navShow, _closeTop = closeTop;
+  navShow = function(v) {
+    const wasR = rerendering;
+    const before = viewStack.length;
+    const opener = { el: cur, key: curKey, grid: lastGrid };
+    _navShow(v);
+    if (wasR || viewStack.length === before) return;
+    focusBack.push(opener);
+    if (!tvOn() && !TVMODE) return;
+    setTimeout(() => {
+      const sh = topSheet(); if (!sh || sh !== v.el) return;
+      enterTV();
+      let f = null;
+      if (sh.id === 'frsheet') f = sh.querySelector('.fitem');
+      else if (sh.id === 'psheet') f = sh.querySelector('#pfilters button') || sh.querySelector('.frow');
+      else if (sh.id === 'detail') f = sh.querySelector('.trailerbtn') || sh.querySelector('.sib') || sh.querySelector('.crew .pc') || sh.querySelector('.franlink');
+      if (!f || !visible(f)) { const c = candidates().filter(x => !x.matches('[data-close],#pback')); f = c[0] || sh.querySelector('[data-close]'); }
+      const box = sheetScroll(sh); if (box) box.scrollTop = 0;
+      setFocus(f, false);
+    }, 60);
+  };
+  closeTop = function(fromPop) {
+    const had = viewStack.length;
+    _closeTop(fromPop);
+    if (viewStack.length === had) return;
+    const saved = focusBack.pop();
+    if (!tvOn()) return;
+    setTimeout(() => {
+      const sh = topSheet();
+      if (saved) {
+        if (saved.el && saved.el.isConnected && visible(saved.el) && (!sh || sh.contains(saved.el))) { setFocus(saved.el); return; }
+        if (saved.key && saved.key.k === 'tile' && !sh) { const t = tileAt(saved.key.i); if (t) { setFocus(t); return; } }
+        const k = findKey(saved.key);
+        if (k && visible(k) && (!sh || sh.contains(k))) { setFocus(k); return; }
+        if (!sh) { const t = tileAt(Math.min(saved.grid, LIST.length - 1)); if (t) { setFocus(t); return; } }
+      }
+      if (sh) { const c = candidates(); if (c.length) setFocus(c[0]); }
+      else { const t = pool.get(lastGrid) || firstTile(); if (t) setFocus(t); }
+    }, 60);
+  };
+  document.addEventListener('touchstart', () => { document.body.classList.remove('tv-nav'); document.querySelectorAll('.tvfocus').forEach(x => x.classList.remove('tvfocus')); }, { passive: true, capture: true });
+  window.addEventListener('keydown', e => {
+    const kc = e.keyCode || e.which, k = e.key;
+    const dirMap = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down' };
+    const dir = dirMap[k] || dirMap[kc];
+    const isArrow = !!dir;
+    const inText = isInput(document.activeElement);
+    const isBack = kc === 461 || k === 'GoBack' || kc === 27 || k === 'Escape' || ((kc === 8 || k === 'Backspace') && !inText);
+    const isEnter = kc === 13 || k === 'Enter';
+    const isPage = kc === 33 || kc === 34 || kc === 427 || kc === 428;
+    if (!(isBack || isEnter || isPage || isArrow)) return;
+    const ae = document.activeElement;
+    if (inText && !isBack) {
+      if (dir === 'left' || dir === 'right' || isPage) return;
+      // Down / Up / Enter leave the search field and return to the UI
+      e.preventDefault(); e.stopPropagation();
+      enterTV(); ae.blur();
+      const sh = topSheet();
+      if (isEnter || sh) { const t = sh ? candidates()[0] : firstTile(); if (t) setFocus(t); return; }
+      cur = ae;
+      const nxt = spatial(dir, candidates().filter(x => x !== ae));
+      if (nxt) setFocus(nxt); else { const t = firstTile(); if (t) setFocus(t); }
+      return;
+    }
+    enterTV();
+    if (isBack) {
+      const handled = back();
+      if (handled) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+      return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    if (randOpen()) { if (isEnter) rand.click(); return; }
+    const sh = topSheet();
+    if (!sh && $('#filters').classList.contains('open') && !(cur && cur.isConnected && cur.closest('#hdr'))) {
+      const fc = candidates().filter(x => x.closest('#filters'));
+      if (fc.length) { setFocus(fc[0]); return; }
+    }
+    const hadFocus = cur && cur.isConnected && cur.classList.contains('tvfocus') && visible(cur) && (!sh || sh.contains(cur));
+    if (!hadFocus) {
+      if (sh) { const c = candidates(); if (c.length) setFocus(c[0]); return; }
+      if (ae && ae !== document.body && ae.blur) ae.blur();
+      const t = (lastGrid && pool.get(lastGrid)) || firstTile();
+      if (t) setFocus(t); else { const c = candidates(); if (c.length) setFocus(c[0]); }
+      return;
+    }
+    if (isEnter) { activate(); return; }
+    if (isPage) { pageMove(kc === 34 || kc === 428); return; }
+    if (cur.tagName === 'INPUT' && cur.type === 'range' && (dir === 'left' || dir === 'right')) {
+      const v = +cur.value + (dir === 'right' ? 5 : -5);
+      cur.value = Math.max(+cur.min, Math.min(+cur.max, v));
+      cur.dispatchEvent(new Event('input', { bubbles: true })); cur.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(() => { const s = $('#rtSlider'); if (s && visible(s)) setFocus(s, false); }, 30);
+      return;
+    }
+    if (cur.tagName === 'SELECT' && (dir === 'left' || dir === 'right')) {
+      const n = cur.options.length, ix = cur.selectedIndex + (dir === 'right' ? 1 : -1);
+      if (ix >= 0 && ix < n) { cur.selectedIndex = ix; cur.dispatchEvent(new Event('change', { bubbles: true })); const s = cur; setTimeout(() => setFocus(s, false), 30); }
+      return;
+    }
+    move(dir);
+  }, true);
+  if (TVMODE) {
+    window.addEventListener('load', () => setTimeout(() => { if (topSheet()) return; enterTV(); const t = firstTile(); if (t) setFocus(t, false); }, 900));
+  }
+  window.MMTV = { get cur() { return cur; }, get key() { return curKey; } };
+})();
 
 // ---------- boot ----------
 layout();
