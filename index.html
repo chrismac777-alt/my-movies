@@ -487,7 +487,29 @@ function sheetReady(n, cb) {
   im.onload = im.onerror = () => { loaded[n] = true; cb(); };
   im.src = SHEETS[n].f;
 }
-function paintArt(el, it, w) {
+// v17: HD poster sheets (260x390 per poster, same [sheet, col, row] layout) for big screens / TV and detail views
+const HDS = D.hdSheets || null, HD_TW = D.hdTw || TW, HD_TH = D.hdTh || TH;
+const IS_TV_UA = /web0s|webos|netcast/i.test(navigator.userAgent);
+const bigScreen = () => !!HDS && (window.innerWidth >= 900 || IS_TV_UA);
+const hdLoaded = {}, hdPending = {};
+function hdReady(n, cb) {
+  if (hdLoaded[n]) { cb(true); return; }
+  if (hdPending[n]) { hdPending[n].push(cb); return; }
+  hdPending[n] = [cb];
+  const im = new Image();
+  im.onload = () => { hdLoaded[n] = true; const q = hdPending[n]; delete hdPending[n]; q.forEach(f => f(true)); };
+  im.onerror = () => { const q = hdPending[n]; delete hdPending[n]; q.forEach(f => f(false)); };
+  im.src = HDS[n].f;
+}
+function spriteCSS(el, s, c, r, w, hd) {
+  const sh = hd ? HDS[s] : SHEETS[s];
+  const tw = hd ? HD_TW : TW, th = hd ? HD_TH : TH;
+  const k = w / tw;
+  el.style.backgroundImage = 'url("' + sh.f + '")';
+  el.style.backgroundSize = (sh.w * k) + 'px ' + (sh.h * k) + 'px';
+  el.style.backgroundPosition = (-c * tw * k) + 'px ' + (-r * th * k) + 'px';
+}
+function paintArt(el, it, w, hdWanted) {
   // w = rendered width in px
   if (!it.img) {
     el.style.backgroundImage = '';
@@ -495,13 +517,23 @@ function paintArt(el, it, w) {
     return;
   }
   el.innerHTML = '';
-  const [s, c, r] = it.img, sh = SHEETS[s];
-  const k = w / TW;
-  el.style.backgroundImage = 'url("' + sh.f + '")';
-  el.style.backgroundSize = (sh.w * k) + 'px ' + (sh.h * k) + 'px';
-  el.style.backgroundPosition = (-c * TW * k) + 'px ' + (-r * TH * k) + 'px';
-  if (!loaded[s]) { el.style.opacity = '0'; sheetReady(s, () => { el.style.opacity = '1'; }); }
+  const [s, c, r] = it.img;
+  const wantHD = !!HDS && (hdWanted === true || bigScreen());
+  const token = (el._pt = (el._pt || 0) + 1);
+  if (wantHD && hdLoaded[s]) {
+    spriteCSS(el, s, c, r, w, true);
+    el.style.opacity = '1';
+    return;
+  }
+  // lightweight sheet first (instant if cached); swap to HD when it finishes downloading
+  spriteCSS(el, s, c, r, w, false);
+  if (!loaded[s]) { el.style.opacity = '0'; sheetReady(s, () => { if (el._pt === token || !wantHD) el.style.opacity = '1'; }); }
   else el.style.opacity = '1';
+  if (wantHD) hdReady(s, ok => {
+    if (!ok || el._pt !== token || !el.isConnected) return;
+    spriteCSS(el, s, c, r, w, true);
+    el.style.opacity = '1';
+  });
 }
 
 const PNAME = {'4K':'4K UHD Blu-ray','BD':'Blu-ray','3D':'Blu-ray 3D','DVD':'DVD'};
@@ -999,7 +1031,7 @@ function renderFilmoList(reset) {
   sc.querySelectorAll('.frow.owned:not([data-wired])').forEach(el => {
     el.dataset.wired = '1';
     const it = ITEMS[+el.dataset.i];
-    paintArt(el.querySelector('.art'), it, 46);
+    paintArt(el.querySelector('.art'), it, 46, true);
     const go = () => openDetail(it);
     el.addEventListener('click', go);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -1056,12 +1088,24 @@ function artStyleFor(it, w) {
 }
 function heroBg(it) {
   if (!it.img) return 'background:linear-gradient(160deg,#2a2238,#0e0c13)';
-  const [s] = it.img;
+  const [s, c, r] = it.img;
   // whole-sheet blurred: crop to this poster by positioning
-  const [_, c, r] = it.img, sh = SHEETS[s];
   const W = window.innerWidth, H = 300;
-  const scale = Math.max(W / TW, H / TH) * 1.1;
-  return 'background-image:url(&quot;' + sh.f + '&quot;);background-size:' + (sh.w * scale) + 'px ' + (sh.h * scale) + 'px;background-position:' + (-(c + .5) * TW * scale + W / 2) + 'px ' + (-(r + .5) * TH * scale + H / 2) + 'px';
+  const hd = !!HDS && hdLoaded[s];
+  const sh = hd ? HDS[s] : SHEETS[s], tw = hd ? HD_TW : TW, th = hd ? HD_TH : TH;
+  const scale = Math.max(W / tw, H / th) * 1.1;
+  return 'background-image:url(&quot;' + sh.f + '&quot;);background-size:' + (sh.w * scale) + 'px ' + (sh.h * scale) + 'px;background-position:' + (-(c + .5) * tw * scale + W / 2) + 'px ' + (-(r + .5) * th * scale + H / 2) + 'px';
+}
+// v17: hero backdrops use the HD sheet; if it is still downloading, upgrade the backdrop when it arrives
+function heroHD(container, it) {
+  if (!it || !it.img || !HDS) return;
+  const s = it.img[0];
+  if (hdLoaded[s]) return;
+  hdReady(s, ok => {
+    if (!ok) return;
+    const bg = container.querySelector('.bg');
+    if (bg && bg.isConnected) bg.style.cssText = heroBg(it).replace(/&quot;/g, '"');
+  });
 }
 
 function personCard(i) {
@@ -1140,7 +1184,8 @@ function openDetail(it) {
   h += '</div>';
   sc.innerHTML = h;
   sc.scrollTop = 0;
-  paintArt(sc.querySelector('.pp .art'), it, 150);
+  paintArt(sc.querySelector('.pp .art'), it, 150, true);
+  heroHD(sc, it);
   const dl = sc.querySelector('.dirlink');
   if (dl) dl.addEventListener('click', e => { e.preventDefault(); closeTop(); S.dir = it.dir; update(); });
   const fl = sc.querySelector('.franlink');
@@ -1148,7 +1193,7 @@ function openDetail(it) {
   sc.querySelectorAll('.crew .pc[data-p]').forEach(b => b.addEventListener('click', () => openPerson(+b.dataset.p)));
   sc.querySelectorAll('.mset .sib[data-i]').forEach(b => {
     const x = ITEMS[+b.dataset.i];
-    paintArt(b.querySelector('.art'), x, 20);
+    paintArt(b.querySelector('.art'), x, 20, true);
     b.addEventListener('click', () => openDetail(x));
   });
   const dv = { k: 'detail', it, el: $('#detail') };
@@ -1161,6 +1206,7 @@ function openFranchise(name, mem) {
   const head = $('#frhead');
   const cover = mem.find(m => m.img) || all.find(m => m.img) || mem[0];
   const filtered = mem.length !== all.length;
+  heroHD(head, cover);
   head.innerHTML = '<div class="bg" style="' + heroBg(cover) + '"></div><h2>' + esc(name) + '</h2><p>' +
     (filtered ? mem.length + ' of ' + all.length + ' match your filters' : all.length + ' titles') + ' · release order</p>';
   $('#frlist').innerHTML = mem.map((it, i) =>
@@ -1168,7 +1214,7 @@ function openFranchise(name, mem) {
     '<div class="info"><b>' + esc(it.t) + '</b><div class="s">' + esc([yearTxt(it), it.rt ? it.rt + ' min' : '', it.dir].filter(Boolean).join(' · ')) + '</div>' +
     '<div class="meta">' + badges(it) + '</div></div></div>').join('');
   $('#frlist').querySelectorAll('.fitem').forEach(el => {
-    paintArt(el.querySelector('.art'), ITEMS[+el.dataset.i], 58);
+    paintArt(el.querySelector('.art'), ITEMS[+el.dataset.i], 58, true);
     el.addEventListener('click', () => openDetail(ITEMS[+el.dataset.i]));
   });
   head.parentElement.querySelector('.dscroll').scrollTop = 0;
@@ -1180,7 +1226,7 @@ function openFranchise(name, mem) {
 // ---------- random pick ----------
 const rand = $('#rand');
 let rTimer = null, rPick = null, rDone = false;
-function setRandArt(it) { paintArt($('#rart'), it, 210); }
+function setRandArt(it) { paintArt($('#rart'), it, 210, true); }
 function randomPick() {
   const pool2 = RESULT.length ? RESULT : ITEMS;
   rPick = pool2[Math.floor(Math.random() * pool2.length)];
