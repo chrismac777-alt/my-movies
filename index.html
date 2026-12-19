@@ -305,6 +305,23 @@ main{padding:12px 10px calc(40px + var(--sab))}
 .frow.owned .go{color:#f2c14e}
 .pmsg{padding:30px 10px;text-align:center;color:var(--mut);font-size:14px}
 .pmore{display:block;margin:14px auto 4px;padding:9px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:700;font-size:13px}
+/* v12 multi-movie set callout */
+.mset{margin-top:18px;padding:12px 14px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,193,78,.10),rgba(255,255,255,.025));
+  border:1px solid rgba(242,193,78,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.mset + .mset{margin-top:10px}
+.mset .ml{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#f2c14e;font-weight:800;display:flex;align-items:center;gap:7px}
+.mset .mt{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mset .mt b{font-size:15.5px;font-weight:800;line-height:1.25}
+.mset .msub{margin-top:9px;font-size:11.5px;color:var(--mut)}
+.mset .sibs{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.mset .sib{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;font-weight:600;color:#ece9f1;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s}
+.mset .sib:hover,.mset .sib:focus-visible{border-color:rgba(242,193,78,.8);outline:none}
+.mset .sib:active{transform:scale(.96)}
+.mset .sib .sth{position:relative;width:20px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;flex:none;background:#16161e}
+.mset .sib .sth .art{position:absolute;inset:0;background-repeat:no-repeat}
+.mset .sib small{color:var(--mut);font-weight:500}
+
 /* franchise sheet */
 .fhead{position:relative;padding:34px 20px 14px;flex:none;overflow:hidden}
 .fhead .bg{position:absolute;inset:-40px;background-repeat:no-repeat;background-size:cover;filter:blur(30px) saturate(1.3) brightness(.6);transform:scale(1.3)}
@@ -447,7 +464,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const sortKey = t => norm(t).replace(/^(the|a|an) /, '');
 
-ITEMS.forEach((it, i) => { it._i = i; it._s = norm(it.t) + ' ' + (it.aka || []).map(norm).join(' ') + ' ' + norm(it.dir); it._k = sortKey(it.t); it._f = (it.f || []).slice(); });
+ITEMS.forEach((it, i) => { it._i = i; it._s = norm(it.t) + ' ' + (it.aka || []).map(norm).join(' ') + ' ' + norm(it.dir) + ' ' + (it.ms || []).map(m => norm(m[0])).join(' ');   // v12: multi-movie set names
+    it._k = sortKey(it.t); it._f = (it.f || []).slice(); });
 
 // franchises
 const FR = {};
@@ -1061,6 +1079,19 @@ function crewHTML(it) {
   if (c.length) h += '<div class="clbl">Main Cast</div><div class="pcards cast">' + c.map(personCard).join('') + '</div>';
   return h + '</div>';
 }
+function msetHTML(it) {
+  const ms = it.ms || [];
+  if (!ms.length) return '';
+  return ms.map(m => {
+    const [name, fmt] = m;
+    const sibs = ITEMS.filter(x => x !== it && (x.ms || []).some(y => y[0] === name));
+    let h = '<div class="mset" data-set="' + esc(name) + '"><div class="ml"><span aria-hidden="true">📀</span>Resides in multi-movie set</div>' +
+      '<div class="mt"><span class="bdg b-' + esc(fmt) + '">' + esc(PLABEL[fmt] || fmt) + '</span><b>' + esc(name) + '</b></div>';
+    if (sibs.length) h += '<div class="msub">Also in this set · ' + sibs.length + ' other title' + (sibs.length === 1 ? '' : 's') + ' · tap to open</div><div class="sibs">' +
+      sibs.map(x => '<button type="button" class="sib" data-i="' + x._i + '"><span class="sth"><span class="art"></span></span><span>' + esc(x.t) + (x.y && !x.t.endsWith('(' + x.y + ')') ? ' <small>(' + x.y + ')</small>' : '') + '</span></button>').join('') + '</div>';
+    return h + '</div>';
+  }).join('');
+}
 function openDetail(it) {
   const sc = $('#dscroll');
   const own = it.o === 2 ? 'Owned both ways' : it.o === 1 ? 'Physical' : 'Digital · Fandango at Home';
@@ -1089,7 +1120,9 @@ function openDetail(it) {
   (it.f || []).forEach(f => fr.push('<div class="fmt"><span class="bdg b-' + f + '">' + f + '</span><div>Fandango at Home<small>' + ({ UHD: '4K UHD digital', HDX: 'HD digital', SD: 'SD digital' }[f] || f) + '</small></div></div>'));
   if (!fr.length && it.o === 0) fr.push('<div class="fmt"><span class="bdg b-FX">FAH</span><div>Fandango at Home<small>Format not shown</small></div></div>');
   if (fr.length) h += '<div class="sect"><h3>Formats owned</h3><div class="fmtrow">' + fr.join('') + '</div></div>';
-  if ((it.n || []).length) h += '<div class="sect"><h3>Edition notes</h3><ul class="notes">' + it.n.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>';
+  const notes = (it.n || []).filter(n => !((it.ms || []).length && / in: /.test(n) && it.ms.some(m => n.endsWith(': ' + m[0]))));
+  if (notes.length) h += '<div class="sect"><h3>Edition notes</h3><ul class="notes">' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>';
+  h += msetHTML(it);
   h += '<div class="sect"><div class="kv">' +
     '<div><small>Director</small><b>' + (it.dir ? '<a href="#" class="dirlink" style="color:#ffe6a3;text-decoration:none">' + esc(it.dir) + '</a>' : '—') + '</b></div>' +
     '<div><small>Runtime</small><b>' + (it.rt ? it.rt + ' min' : 'Unknown') + '</b></div>' +
@@ -1106,6 +1139,11 @@ function openDetail(it) {
   const fl = sc.querySelector('.franlink');
   if (fl) fl.addEventListener('click', () => openFranchise(it.fr, FR[it.fr].slice().sort(byRelease)));
   sc.querySelectorAll('.crew .pc[data-p]').forEach(b => b.addEventListener('click', () => openPerson(+b.dataset.p)));
+  sc.querySelectorAll('.mset .sib[data-i]').forEach(b => {
+    const x = ITEMS[+b.dataset.i];
+    paintArt(b.querySelector('.art'), x, 20);
+    b.addEventListener('click', () => openDetail(x));
+  });
   const dv = { k: 'detail', it, el: $('#detail') };
   dv.rerender = () => { rerendering = true; try { openDetail(it); } finally { rerendering = false; } };
   navShow(dv);
