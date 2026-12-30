@@ -372,6 +372,13 @@ body.tv-nav .tile.tvfocus{z-index:6}
 body.tv-nav .tile.tvfocus .in{transform:scale(1.07) translateY(-6px);transition:transform .16s}
 body.tv-nav :focus{outline:none}
 body.tv-nav .tvfocus:focus{outline:5px solid #ffd75e!important}
+#actorHits{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0;font-size:12px;color:var(--mut)}
+#actorHits[hidden]{display:none}
+#actorHits .actorlbl{flex:none}
+.actorchip{display:inline-flex;align-items:center;gap:5px;min-width:0;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:rgba(242,193,78,.10);color:#ffe6a3;font-size:12px;font-weight:600}
+.actorchip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actorchip .n{opacity:.65;font-weight:700}
+@media (max-width:420px){.search input::placeholder{font-size:14px}}
 </style>
 </head>
 <body>
@@ -390,7 +397,7 @@ body.tv-nav .tvfocus:focus{outline:5px solid #ffd75e!important}
   </div>
   <div class="search" id="searchWrap">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Search title or director" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Search title, director or actor" autocomplete="off" enterkeyhint="search">
     <button class="clr" id="qClr" aria-label="Clear search">×</button>
   </div>
   <div class="rtrow" id="rtrow">
@@ -412,6 +419,7 @@ body.tv-nav .tvfocus:focus{outline:5px solid #ffd75e!important}
     <button class="chip" data-preset="special">★ Special editions</button>
   </div>
   <div id="filters"><div class="fwrap" id="fwrap"></div></div>
+  <div id="actorHits" hidden></div>
   <div class="bar">
     <div class="count" id="count"></div>
     <label class="toggle on" id="grpTog"><span class="sw"></span>Group</label>
@@ -567,8 +575,61 @@ function activeCount() {
 }
 const filtersActive = () => activeCount() > 0;
 
+// v19: actor search. Names come from cast.js; each title's main cast (it.cc) refers to those people.
+let actorIndex = null, actorPeople = null, actorCount = -1;
+let actorCacheQ = null, actorCache = null;
+function actorMatches() {
+  const C = window.MOVIE_CAST;
+  const q = norm(S.q);
+  if (!C || !C.people || q.replace(/ /g, '').length < 3) return null;
+  if (!actorIndex || actorPeople !== C.people || actorCount !== C.people.length) {
+    actorPeople = C.people; actorCount = C.people.length;
+    actorIndex = new Map();
+    for (const it of ITEMS) for (const pid of (it.cc || [])) {
+      const p = C.people[pid]; if (!p || !p[0]) continue;
+      let a = actorIndex.get(pid);
+      if (!a) { a = { pid, name: p[0], n: norm(p[0]), items: new Set() }; actorIndex.set(pid, a); }
+      a.items.add(it);
+    }
+    actorCacheQ = null;
+  }
+  if (actorCacheQ === q && actorCache) return actorCache;
+  const byItem = new Map(), actors = [];
+  for (const a of actorIndex.values()) {
+    // the query must begin at the start of a word in the actor's name
+    if ((' ' + a.n).indexOf(' ' + q) < 0) continue;
+    actors.push(a);
+    for (const it of a.items) {
+      if (!byItem.has(it)) byItem.set(it, []);
+      byItem.get(it).push(a);
+    }
+  }
+  const rank = a => a.n === q ? 0 : a.n.split(' ').includes(q) ? 1 : 2;
+  actors.sort((a, b) => rank(a) - rank(b) || b.items.size - a.items.size || a.name.localeCompare(b.name));
+  actorCacheQ = q; actorCache = { byItem, actors };
+  return actorCache;
+}
+function renderActorHits() {
+  const box = $('#actorHits'); if (!box) return;
+  const am = S.q ? actorMatches() : null;
+  let html = '';
+  if (am) {
+    const visible = new Set(RESULT);
+    let shown = 0;
+    for (const a of am.actors) {
+      let n = 0; for (const it of a.items) if (visible.has(it)) n++;
+      if (!n) continue;
+      html += '<button type="button" class="actorchip" data-actor="' + a.pid + '" aria-label="' + esc(a.name) + ' - see their full filmography">' +
+        '<span>' + esc(a.name) + '</span><span class="n">' + n + '</span></button>';
+      if (++shown >= 2) break;
+    }
+  }
+  box.innerHTML = html ? '<span class="actorlbl">Actor</span>' + html : '';
+  box.hidden = !html;
+}
+
 function matches(it) {
-  if (S.q) { const terms = norm(S.q).split(' ').filter(Boolean); for (const t of terms) if (!it._s.includes(t)) return false; }
+  if (S.q) { const terms = norm(S.q).split(' ').filter(Boolean); if (terms.some(t => !it._s.includes(t))) { const am = actorMatches(); if (!am || !am.byItem.has(it)) return false; } }
   if (S.rt && !(it.rt && it.rt <= S.rt)) return false;
   if (S.src === 'phys' && it.o === 0) return false;
   if (S.src === 'dig' && it.o === 1) return false;
@@ -715,6 +776,7 @@ function update(scrollTop) {
   const stacks = LIST.filter(e => e.stack).length;
   $('#count').innerHTML = '<b>' + n.toLocaleString() + '</b> title' + (n === 1 ? '' : 's') + (stacks ? ' · ' + tiles + ' tiles' : '') + (S.rt ? ' · ' + S.rt + ' min or less' : '');
   $('#empty').hidden = n > 0;
+  renderActorHits();
   const ac = activeCount();
   $('#fcount').textContent = ac; $('#fcount').classList.toggle('zero', ac === 0);
   $('#btnFilters').classList.toggle('on', $('#filters').classList.contains('open'));
@@ -870,6 +932,7 @@ $('#presets').addEventListener('click', ev => {
 });
 let qTimer;
 $('#q').addEventListener('input', e => { clearTimeout(qTimer); const v = e.target.value; $('#searchWrap').classList.toggle('has', !!v); qTimer = setTimeout(() => { S.q = v; update(); }, 120); });
+$('#actorHits').addEventListener('click', ev => { const b = ev.target.closest('[data-actor]'); if (!b) return; $('#q').blur(); openPerson(+b.dataset.actor); });
 $('#qClr').addEventListener('click', () => { $('#q').value = ''; S.q = ''; update(); });
 $('#sort').addEventListener('change', e => { S.sort = e.target.value; try { localStorage.setItem('mm_sort', S.sort); } catch(x) {} update(); });
 $('#grpTog').addEventListener('click', () => { S.group = !S.group; try { localStorage.setItem('mm_group', S.group ? '1' : '0'); } catch(x) {} update(); });
